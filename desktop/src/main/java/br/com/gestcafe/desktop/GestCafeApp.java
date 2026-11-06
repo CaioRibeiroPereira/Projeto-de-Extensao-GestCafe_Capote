@@ -17,6 +17,10 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
+import br.com.gestcafe.desktop.dev.CapturaTela;
+import br.com.gestcafe.desktop.dev.CatalogoComponentesView;
+import br.com.gestcafe.desktop.ui.tema.Tema;
+
 /**
  * Aplicação JavaFX que carrega o Spring por dentro.
  *
@@ -56,17 +60,30 @@ public class GestCafeApp extends Application {
             return;
         }
 
-        FXMLLoader loader = new FXMLLoader(recurso("/fxml/janela-principal.fxml"));
-        // Os controllers das telas passam a ser beans do Spring (recebem Services por injeção).
-        loader.setControllerFactory(contexto::getBean);
-        Parent raiz = loader.load();
+        boolean dev = contexto.getEnvironment().matchesProfiles("dev");
+        // Perfil dev: abre o Catálogo de Componentes (até o AppShell existir, na Parte 4).
+        Parent raiz = dev ? contexto.getBean(CatalogoComponentesView.class).criar() : carregarJanelaPrincipal();
+
+        Scene cena = new Scene(raiz, LARGURA_MINIMA, ALTURA_MINIMA);
+        Tema.aplicar(cena);
 
         janela.setTitle(TITULO);
-        janela.setScene(new Scene(raiz, LARGURA_MINIMA, ALTURA_MINIMA));
+        janela.setScene(cena);
         janela.setMinWidth(LARGURA_MINIMA);
         janela.setMinHeight(ALTURA_MINIMA);
         janela.setMaximized(true);
         janela.show();
+
+        if (dev) {
+            CapturaTela.agendarSeSolicitado(raiz.lookup("#" + CatalogoComponentesView.ID_CONTEUDO));
+        }
+    }
+
+    private Parent carregarJanelaPrincipal() throws IOException {
+        FXMLLoader loader = new FXMLLoader(recurso("/fxml/janela-principal.fxml"));
+        // Os controllers das telas passam a ser beans do Spring (recebem Services por injeção).
+        loader.setControllerFactory(contexto::getBean);
+        return loader.load();
     }
 
     @Override

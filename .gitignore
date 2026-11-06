@@ -5,6 +5,10 @@ target/
 # Segredos locais
 .env
 
+# Arquivos temporários de dev (classpath e capturas do catálogo)
+cp.txt
+catalogo*.png
+
 # Logs
 *.log
 logs/

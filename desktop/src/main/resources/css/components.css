@@ -1,0 +1,564 @@
+/*
+ * GestCafé Capote — COMPONENTES
+ * ==============================================================================
+ * Estilos de tipografia, cards, botões, campos, badges e barras.
+ * Cores: SOMENTE tokens de tokens.css (nada de hex aqui).
+ *
+ * Fonte: no Windows o JavaFX enxerga "Inter Medium" e "Inter SemiBold" como
+ * famílias separadas. Por isso pesos 500/600 são pedidos pelo NOME da família,
+ * e não com -fx-font-weight (que cairia na Regular). Negrito (700) funciona
+ * normalmente com -fx-font-weight: bold.
+ *
+ * Bordas: usamos camadas de background (borda por fora, fundo por dentro com
+ * inset 1) em vez de -fx-border, que renderiza mal com cantos arredondados.
+ */
+
+/* ============================================================ Base */
+
+.root {
+    -fx-font-family: "Inter";
+    -fx-font-size: 14px;
+    -fx-background-color: -gc-bege;
+}
+
+/* Se a Inter não carregar, o Tema adiciona esta classe na raiz. */
+.root.sem-inter {
+    -fx-font-family: "Segoe UI";
+}
+
+.label {
+    -fx-text-fill: -gc-gray-700;
+}
+
+/* ============================================================ Pesos */
+
+.fonte-medium {
+    -fx-font-family: "Inter Medium";
+}
+
+.fonte-semibold {
+    -fx-font-family: "Inter SemiBold";
+}
+
+.fonte-bold {
+    -fx-font-weight: bold;
+}
+
+/* ============================================================ Tipografia */
+
+.page-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gc-gray-900;
+}
+
+.page-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-500;
+}
+
+.section-title {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 18px;
+    -fx-text-fill: -gc-gray-800;
+}
+
+.card-title {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -gc-gray-800;
+}
+
+.text-sm {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-700;
+}
+
+.text-xs {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-gray-500;
+}
+
+.kpi-valor {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gc-gray-900;
+}
+
+/* Cabeçalho de tabela (o texto em MAIÚSCULAS é aplicado pelo helper Tables, Parte 3) */
+.tabela-cabecalho {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-gray-500;
+}
+
+/* ============================================================ Superfícies */
+
+.card {
+    -fx-background-color: -gc-gray-200, -gc-branco;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, -gc-sombra, 10, 0, 0, 2);
+}
+
+/* Caixa interna / item de lista */
+.caixa {
+    -fx-background-color: -gc-gray-50;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+}
+
+/* Caixa de destaque (etapas de processamento, ícones de relatório) */
+.caixa-destaque {
+    -fx-background-color: -gc-bege-forte;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+}
+
+/* Área principal rolável: só o conteúdo rola, a janela fica fixa */
+.area-conteudo {
+    -fx-background-color: -gc-bege;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.area-conteudo > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Nó colocado dentro do ScrollPane */
+.area-conteudo-corpo {
+    -fx-padding: 32;
+    -fx-background-color: -gc-bege;
+}
+
+/* ============================================================ Botões */
+
+.btn {
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-padding: 0 16;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-max-height: 36;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.btn .ikonli-font-icon {
+    -fx-icon-size: 16;
+}
+
+/* Anel de foco só quando o foco vem do teclado (Tab) */
+.btn:focus-visible {
+    -fx-border-color: -gc-vinho-foco;
+    -fx-border-width: 3;
+    -fx-border-insets: -3;
+    -fx-border-radius: 9;
+}
+
+.btn:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* Tamanhos */
+.btn-sm {
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+    -fx-max-height: 32;
+    -fx-padding: 0 12;
+    -fx-font-size: 13px;
+}
+
+.btn-lg {
+    -fx-min-height: 44;
+    -fx-pref-height: 44;
+    -fx-max-height: 44;
+    -fx-padding: 0 24;
+    -fx-font-size: 16px;
+}
+
+.btn-icon {
+    -fx-min-width: 36;
+    -fx-pref-width: 36;
+    -fx-max-width: 36;
+    -fx-padding: 0;
+}
+
+.btn-icon.btn-sm {
+    -fx-min-width: 32;
+    -fx-pref-width: 32;
+    -fx-max-width: 32;
+}
+
+/* Variantes */
+.btn-default {
+    -fx-background-color: -gc-vinho;
+    -fx-text-fill: -gc-branco;
+}
+.btn-default:hover {
+    -fx-background-color: -gc-sidebar;
+}
+.btn-default:pressed {
+    -fx-background-color: derive(-gc-sidebar, -15%);
+}
+.btn-default .ikonli-font-icon {
+    -fx-icon-color: -gc-branco;
+}
+
+.btn-outline {
+    -fx-background-color: -gc-gray-300, -gc-branco;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: -gc-gray-800;
+}
+.btn-outline:hover {
+    -fx-background-color: -gc-gray-300, -gc-gray-50;
+}
+.btn-outline:pressed {
+    -fx-background-color: -gc-gray-300, -gc-gray-100;
+}
+.btn-outline .ikonli-font-icon {
+    -fx-icon-color: -gc-gray-700;
+}
+
+.btn-destructive {
+    -fx-background-color: -gc-red-600;
+    -fx-text-fill: -gc-branco;
+}
+.btn-destructive:hover {
+    -fx-background-color: -gc-red-700;
+}
+.btn-destructive:pressed {
+    -fx-background-color: -gc-red-800;
+}
+.btn-destructive .ikonli-font-icon {
+    -fx-icon-color: -gc-branco;
+}
+
+.btn-amber {
+    -fx-background-color: -gc-amber-600;
+    -fx-text-fill: -gc-branco;
+}
+.btn-amber:hover {
+    -fx-background-color: -gc-amber-700;
+}
+.btn-amber:pressed {
+    -fx-background-color: -gc-amber-800;
+}
+.btn-amber .ikonli-font-icon {
+    -fx-icon-color: -gc-branco;
+}
+
+.btn-secondary {
+    -fx-background-color: -gc-gray-100;
+    -fx-text-fill: -gc-gray-900;
+}
+.btn-secondary:hover {
+    -fx-background-color: -gc-gray-200;
+}
+.btn-secondary:pressed {
+    -fx-background-color: -gc-gray-300;
+}
+.btn-secondary .ikonli-font-icon {
+    -fx-icon-color: -gc-gray-700;
+}
+
+.btn-ghost {
+    -fx-background-color: transparent;
+    -fx-text-fill: -gc-gray-700;
+}
+.btn-ghost:hover {
+    -fx-background-color: -gc-gray-100;
+}
+.btn-ghost:pressed {
+    -fx-background-color: -gc-gray-200;
+}
+.btn-ghost .ikonli-font-icon {
+    -fx-icon-color: -gc-gray-600;
+}
+
+.btn-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -gc-vinho;
+    -fx-padding: 0 4;
+}
+.btn-link:hover {
+    -fx-underline: true;
+}
+.btn-link .ikonli-font-icon {
+    -fx-icon-color: -gc-vinho;
+}
+
+/* ============================================================ Campos */
+
+.campo-rotulo {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-700;
+}
+
+.campo-mensagem-erro {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-red-600;
+}
+
+.campo-ajuda {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-gray-500;
+}
+
+/* Visual comum a TextField, PasswordField, ComboBox, DatePicker e TextArea */
+.campo {
+    -fx-background-color: -gc-gray-300, -gc-branco;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-900;
+    -fx-prompt-text-fill: -gc-gray-400;
+    -fx-highlight-fill: -gc-vinho-20;
+    -fx-highlight-text-fill: -gc-gray-900;
+}
+
+.text-field.campo,
+.password-field.campo {
+    -fx-padding: 0 12;
+}
+
+.campo:focused {
+    -fx-background-color: -gc-vinho-foco, -gc-vinho, -gc-branco;
+    -fx-background-insets: -3, 0, 1;
+    -fx-background-radius: 9, 6, 5;
+}
+
+.campo.erro {
+    -fx-background-color: -gc-red-500, -gc-branco;
+}
+
+.campo.erro:focused {
+    -fx-background-color: -gc-red-200, -gc-red-500, -gc-branco;
+}
+
+.campo:disabled {
+    -fx-opacity: 0.6;
+}
+
+/* --- ComboBox (Select) */
+.combo-box.campo {
+    -fx-padding: 0;
+}
+.combo-box.campo > .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 0 12;
+    -fx-text-fill: -gc-gray-900;
+}
+.combo-box.campo > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 12 0 8;
+}
+.combo-box.campo > .arrow-button > .arrow {
+    -fx-background-color: -gc-gray-500;
+}
+
+/* Lista suspensa (popup herda as folhas de estilo da cena) */
+.combo-box-popup > .list-view {
+    -fx-background-color: -gc-gray-200, -gc-branco;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, -gc-sombra, 12, 0, 0, 4);
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-padding: 8 12;
+    -fx-text-fill: -gc-gray-800;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:hover {
+    -fx-background-color: -gc-gray-100;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected {
+    -fx-background-color: -gc-vinho;
+    -fx-text-fill: -gc-branco;
+}
+
+/* --- DatePicker (Data) */
+.date-picker.campo {
+    -fx-padding: 0;
+}
+.date-picker.campo > .text-field {
+    -fx-background-color: transparent;
+    -fx-padding: 0 12;
+    -fx-text-fill: -gc-gray-900;
+    -fx-prompt-text-fill: -gc-gray-400;
+}
+.date-picker.campo > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 12 0 8;
+}
+.date-picker.campo > .arrow-button > .arrow {
+    -fx-background-color: -gc-gray-500;
+}
+
+/* --- TextArea (Textarea) */
+.text-area.campo {
+    -fx-padding: 1;
+    -fx-min-height: 72;
+    -fx-pref-height: 96;
+}
+.text-area.campo > .scroll-pane,
+.text-area.campo > .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+.text-area.campo > .scroll-pane > .viewport > .content,
+.text-area.campo .content {
+    -fx-background-color: transparent;
+    -fx-padding: 7 11;
+}
+
+/* --- CheckBox (vale para todos) */
+.check-box {
+    -fx-text-fill: -gc-gray-700;
+    -fx-label-padding: 0 0 0 8;
+}
+.check-box > .box {
+    -fx-background-color: -gc-gray-300, -gc-branco;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+    -fx-padding: 3;
+}
+.check-box:selected > .box {
+    -fx-background-color: -gc-vinho;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+.check-box > .box > .mark {
+    -fx-background-color: transparent;
+}
+.check-box:selected > .box > .mark {
+    -fx-background-color: -gc-branco;
+}
+.check-box:focus-visible > .box {
+    -fx-border-color: -gc-vinho-foco;
+    -fx-border-width: 3;
+    -fx-border-insets: -3;
+    -fx-border-radius: 6;
+}
+
+/* ============================================================ Badges (selos) */
+
+.badge {
+    -fx-padding: 2 10;
+    -fx-background-radius: 999;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12px;
+    -fx-graphic-text-gap: 4;
+}
+.badge .ikonli-font-icon {
+    -fx-icon-size: 12;
+}
+
+/* Terrenos */
+.badge-em-producao   { -fx-background-color: -gc-green-100;  -fx-text-fill: -gc-green-800; }
+.badge-pre-colheita  { -fx-background-color: -gc-amber-100;  -fx-text-fill: -gc-amber-800; }
+.badge-manutencao    { -fx-background-color: -gc-orange-100; -fx-text-fill: -gc-orange-800; }
+
+/* Colheitas / safras */
+.badge-em-andamento  { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
+.badge-finalizando   { -fx-background-color: -gc-amber-100;  -fx-text-fill: -gc-amber-800; }
+.badge-concluida {
+    -fx-background-color: -gc-gray-300, -gc-gray-100;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 999, 999;
+    -fx-text-fill: -gc-gray-700;
+}
+
+/* Funcionários */
+.badge-ativo         { -fx-background-color: -gc-green-100;  -fx-text-fill: -gc-green-800; }
+.badge-ferias        { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
+.badge-inativo       { -fx-background-color: -gc-red-100;    -fx-text-fill: -gc-red-800; }
+
+/* Níveis de estoque */
+.badge-normal        { -fx-background-color: -gc-green-100;  -fx-text-fill: -gc-green-800; }
+.badge-baixo         { -fx-background-color: -gc-amber-100;  -fx-text-fill: -gc-amber-800; }
+.badge-critico       { -fx-background-color: -gc-red-100;    -fx-text-fill: -gc-red-800; }
+
+/* Relatórios */
+.badge-pdf           { -fx-background-color: -gc-red-100;    -fx-text-fill: -gc-red-700; }
+.badge-anual         { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
+.badge-mensal        { -fx-background-color: -gc-purple-100; -fx-text-fill: -gc-purple-800; }
+.badge-semanal       { -fx-background-color: -gc-cyan-100;   -fx-text-fill: -gc-cyan-800; }
+.badge-por-lote      { -fx-background-color: -gc-orange-100; -fx-text-fill: -gc-orange-800; }
+
+/* Outros */
+.badge-categoria     { -fx-background-color: -gc-gray-100;   -fx-text-fill: -gc-gray-700; }
+.badge-voce          { -fx-background-color: -gc-bege-forte; -fx-text-fill: -gc-vinho; }
+.badge-voce .ikonli-font-icon {
+    -fx-icon-color: -gc-vinho;
+}
+
+/* ============================================================ Barra de progresso */
+
+.barra-progresso {
+    -fx-padding: 0;
+    -fx-min-height: 8;
+    -fx-pref-height: 8;
+    -fx-max-height: 8;
+}
+.barra-progresso > .track {
+    -fx-background-color: -gc-gray-200;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+}
+.barra-progresso > .bar {
+    -fx-background-color: -gc-vinho;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-padding: 4;
+}
+.barra-progresso.atencao > .bar {
+    -fx-background-color: -gc-amber-500;
+}
+.barra-progresso.perigo > .bar {
+    -fx-background-color: -gc-red-500;
+}
+
+/* ============================================================ Ícones soltos */
+
+.icone-cinza {
+    -fx-icon-color: -gc-gray-400;
+}
+.icone-vinho {
+    -fx-icon-color: -gc-vinho;
+}
+.icone-verde {
+    -fx-icon-color: -gc-verde;
+}
+
+/* ============================================================ Catálogo (somente perfil dev) */
+
+.catalogo-amostra-cor {
+    -fx-min-width: 56;
+    -fx-min-height: 40;
+    -fx-pref-width: 56;
+    -fx-pref-height: 40;
+    -fx-background-radius: 6;
+}
+
+.catalogo-legenda {
+    -fx-font-size: 11px;
+    -fx-text-fill: -gc-gray-500;
+}
+
+.catalogo-status-ok {
+    -fx-text-fill: -gc-green-700;
+}
+
+.catalogo-status-erro {
+    -fx-text-fill: -gc-red-600;
+}

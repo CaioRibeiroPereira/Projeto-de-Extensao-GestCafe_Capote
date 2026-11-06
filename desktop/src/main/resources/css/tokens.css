@@ -1,0 +1,133 @@
+/*
+ * GestCafé Capote — TOKENS DE COR
+ * ==============================================================================
+ * ÚNICO arquivo do projeto onde pode existir cor em hexadecimal/rgb.
+ * Todos os outros CSS e o Java usam só os NOMES abaixo (ex.: -gc-vinho).
+ * Um teste automático (SemCorForaDosTokensTest) falha se aparecer hex em outro lugar.
+ *
+ * No JavaFX isso se chama "looked-up color": uma variável declarada no .root
+ * e herdada por todos os nós (equivale às CSS custom properties --gc-vinho do web).
+ *
+ * Trocar a marca: mude -gc-vinho e as 3 versões transparentes logo abaixo dela
+ * (o JavaFX CSS não tem função para mudar só a transparência de uma variável).
+ */
+
+.root {
+    /* ---------------------------------------------------------------- Marca */
+    -gc-vinho: #922020;
+    -gc-vinho-20: rgba(146, 32, 32, 0.20);   /* topo do degradê das áreas */
+    -gc-vinho-0: rgba(146, 32, 32, 0.00);    /* base do degradê das áreas */
+    -gc-vinho-foco: rgba(146, 32, 32, 0.25); /* anel de foco dos campos */
+    -gc-vinho-escuro: derive(-gc-vinho, -20%);
+
+    -gc-sidebar: #1A2416;
+    -gc-verde: #3D6B2A;
+    -gc-verde-claro: #6B9E47;
+
+    /* ---------------------------------------------------------------- Dados */
+    -gc-dourado: #B89210;
+    -gc-marrom: #7A4A1E;
+    -gc-azul: #2D6B9E;
+    -gc-despesa: #C43B3B;
+    -gc-despesa-20: rgba(196, 59, 59, 0.20);
+    -gc-despesa-0: rgba(196, 59, 59, 0.00);
+
+    /* ---------------------------------------------------------------- Superfícies */
+    -gc-bege: #F5EFE6;
+    -gc-bege-forte: #F0E8DC;
+    -gc-borda: rgb(224, 224, 216);
+    -gc-branco: #FFFFFF;
+    -gc-preto: #000000;
+
+    /* Transparências de branco/preto (sidebar, login, modal, sombras) */
+    -gc-branco-5: rgba(255, 255, 255, 0.05);
+    -gc-branco-10: rgba(255, 255, 255, 0.10);
+    -gc-branco-40: rgba(255, 255, 255, 0.40);
+    -gc-branco-70: rgba(255, 255, 255, 0.70);
+    -gc-preto-50: rgba(0, 0, 0, 0.50);
+    -gc-sombra: rgba(0, 0, 0, 0.08);
+    -gc-sombra-forte: rgba(0, 0, 0, 0.25);
+
+    /* ---------------------------------------------------------------- Gráficos */
+    -gc-grafico-grade: #F0F0F0;
+    -gc-grafico-eixo: #888888;
+
+    /* ---------------------------------------------------------------- Escalas (= Tailwind v3) */
+    -gc-gray-50: #F9FAFB;
+    -gc-gray-100: #F3F4F6;
+    -gc-gray-200: #E5E7EB;
+    -gc-gray-300: #D1D5DB;
+    -gc-gray-400: #9CA3AF;
+    -gc-gray-500: #6B7280;
+    -gc-gray-600: #4B5563;
+    -gc-gray-700: #374151;
+    -gc-gray-800: #1F2937;
+    -gc-gray-900: #111827;
+
+    -gc-green-50: #F0FDF4;
+    -gc-green-100: #DCFCE7;
+    -gc-green-200: #BBF7D0;
+    -gc-green-500: #22C55E;
+    -gc-green-600: #16A34A;
+    -gc-green-700: #15803D;
+    -gc-green-800: #166534;
+
+    -gc-amber-50: #FFFBEB;
+    -gc-amber-100: #FEF3C7;
+    -gc-amber-200: #FDE68A;
+    -gc-amber-500: #F59E0B;
+    -gc-amber-600: #D97706;
+    -gc-amber-700: #B45309;
+    -gc-amber-800: #92400E;
+
+    -gc-red-50: #FEF2F2;
+    -gc-red-100: #FEE2E2;
+    -gc-red-200: #FECACA;
+    -gc-red-500: #EF4444;
+    -gc-red-600: #DC2626;
+    -gc-red-700: #B91C1C;
+    -gc-red-800: #991B1B;
+
+    -gc-blue-50: #EFF6FF;
+    -gc-blue-100: #DBEAFE;
+    -gc-blue-200: #BFDBFE;
+    -gc-blue-500: #3B82F6;
+    -gc-blue-600: #2563EB;
+    -gc-blue-700: #1D4ED8;
+    -gc-blue-800: #1E40AF;
+
+    -gc-orange-50: #FFF7ED;
+    -gc-orange-100: #FFEDD5;
+    -gc-orange-200: #FED7AA;
+    -gc-orange-500: #F97316;
+    -gc-orange-600: #EA580C;
+    -gc-orange-700: #C2410C;
+    -gc-orange-800: #9A3412;
+
+    -gc-purple-50: #FAF5FF;
+    -gc-purple-100: #F3E8FF;
+    -gc-purple-200: #E9D5FF;
+    -gc-purple-500: #A855F7;
+    -gc-purple-600: #9333EA;
+    -gc-purple-700: #7E22CE;
+    -gc-purple-800: #6B21A8;
+
+    -gc-cyan-50: #ECFEFF;
+    -gc-cyan-100: #CFFAFE;
+    -gc-cyan-200: #A5F3FC;
+    -gc-cyan-500: #06B6D4;
+    -gc-cyan-600: #0891B2;
+    -gc-cyan-700: #0E7490;
+    -gc-cyan-800: #155E75;
+
+    /* ---------------------------------------------------------------- Modena (controles padrão seguem a marca) */
+    -fx-accent: -gc-vinho;
+    -fx-focus-color: -gc-vinho;
+    -fx-faint-focus-color: -gc-vinho-foco;
+    -fx-selection-bar: -gc-vinho;
+    -fx-selection-bar-non-focused: -gc-gray-300;
+    -fx-default-button: -gc-vinho;
+    -fx-dark-text-color: -gc-gray-900;
+    -fx-mid-text-color: -gc-gray-700;
+    -fx-light-text-color: -gc-branco;
+}

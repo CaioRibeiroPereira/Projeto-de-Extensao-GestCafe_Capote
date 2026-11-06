@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Janela provisória da Parte 1. O visual da marca chega na Parte 2 (tokens.css). -->
+<!-- Janela provisória (perfil prod) até o AppShell da Parte 4. Estilo vem do Tema. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.com.gestcafe.desktop.ui.JanelaPrincipalController"
-      alignment="CENTER" spacing="12">
-    <padding>
-        <Insets top="32" right="32" bottom="32" left="32"/>
-    </padding>
+      alignment="CENTER" spacing="12" styleClass="area-conteudo-corpo">
 
-    <Label text="GestCafé Capote" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
-    <Label fx:id="lblStatus" style="-fx-font-size: 14px;"/>
+    <Label text="GestCafé Capote" styleClass="page-title"/>
+    <Label fx:id="lblStatus" styleClass="page-subtitle"/>
 </VBox>

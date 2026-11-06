@@ -1,0 +1,157 @@
+/*
+ * GestCafé Capote — GRÁFICOS
+ * ==============================================================================
+ * Estilo dos gráficos nativos do JavaFX (AreaChart, BarChart, LineChart, PieChart).
+ * Cores: SOMENTE tokens de tokens.css.
+ *
+ * As cores das séries vêm de CHART_COLOR_1..8 (looked-up colors do modena).
+ * Sobrescrevendo-as por classe do gráfico, a LEGENDA acompanha automaticamente.
+ * Exemplo: .grafico-receita-despesa { CHART_COLOR_1: -gc-dourado; CHART_COLOR_2: -gc-vinho; }
+ * Os gráficos completos são demonstrados no catálogo a partir da Parte 3.
+ */
+
+/* ============================================================ Paleta padrão */
+
+.chart {
+    CHART_COLOR_1: -gc-vinho;
+    CHART_COLOR_2: -gc-dourado;
+    CHART_COLOR_3: -gc-verde;
+    CHART_COLOR_4: -gc-azul;
+    CHART_COLOR_5: -gc-marrom;
+    CHART_COLOR_6: -gc-verde-claro;
+    CHART_COLOR_7: -gc-despesa;
+    CHART_COLOR_8: -gc-gray-400;
+
+    -fx-padding: 8 0 0 0;
+    -fx-min-height: 200;
+    -fx-pref-height: 240;
+    -fx-max-height: 260;
+}
+
+/* Paletas por gráfico (usadas pelas telas) */
+.grafico-receita-despesa  { CHART_COLOR_1: -gc-dourado; CHART_COLOR_2: -gc-vinho; }
+.grafico-fluxo-caixa      { CHART_COLOR_1: -gc-vinho;   CHART_COLOR_2: -gc-despesa; }
+.grafico-producao-mensal  { CHART_COLOR_1: -gc-verde; }
+.grafico-qualidade        { CHART_COLOR_1: -gc-marrom; }
+.grafico-temperatura      { CHART_COLOR_1: -gc-marrom; }
+.grafico-chuva            { CHART_COLOR_1: -gc-azul; }
+
+/* ============================================================ Fundo e grade */
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-horizontal-grid-lines {
+    -fx-stroke: -gc-grafico-grade;
+    -fx-stroke-dash-array: 3 3;
+}
+
+.chart-vertical-grid-lines {
+    -fx-stroke: transparent;
+}
+
+.chart-alternative-row-fill,
+.chart-alternative-column-fill {
+    -fx-fill: transparent;
+    -fx-stroke: transparent;
+}
+
+.chart-horizontal-zero-line,
+.chart-vertical-zero-line {
+    -fx-stroke: transparent;
+}
+
+/* ============================================================ Eixos */
+
+.axis {
+    -fx-tick-label-fill: -gc-grafico-eixo;
+    -fx-tick-label-font: 11px "Inter";
+    -fx-tick-length: 0;
+    -fx-tick-mark-visible: false;
+    -fx-minor-tick-visible: false;
+}
+
+.axis:top,
+.axis:right,
+.axis:bottom,
+.axis:left {
+    -fx-border-color: transparent;
+}
+
+.axis-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -gc-grafico-eixo;
+}
+
+/* ============================================================ Legenda */
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 8 0 0 0;
+}
+
+.chart-legend-item {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-gray-600;
+}
+
+/* ============================================================ Barras: cantos arredondados no topo */
+
+.chart-bar {
+    -fx-background-color: -fx-bar-fill;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4 4 0 0;
+}
+
+/* ============================================================ Áreas: degradê 20% → 0% e linha de 2px */
+
+.chart-series-area-fill {
+    -fx-fill: linear-gradient(to bottom, -gc-vinho-20, -gc-vinho-0);
+}
+
+.grafico-fluxo-caixa .default-color1.chart-series-area-fill {
+    -fx-fill: linear-gradient(to bottom, -gc-despesa-20, -gc-despesa-0);
+}
+
+.chart-series-area-line {
+    -fx-stroke-width: 2;
+}
+
+/* Pontos das áreas: invisíveis, aparecem no hover */
+.chart-area-symbol {
+    -fx-background-color: transparent;
+}
+.default-color0.chart-area-symbol:hover { -fx-background-color: CHART_COLOR_1, -gc-branco; }
+.default-color1.chart-area-symbol:hover { -fx-background-color: CHART_COLOR_2, -gc-branco; }
+
+/* ============================================================ Linhas: pontos visíveis */
+
+.chart-series-line {
+    -fx-stroke-width: 2;
+}
+
+.chart-line-symbol {
+    -fx-background-radius: 5;
+    -fx-padding: 4;
+    -fx-background-insets: 0, 2;
+}
+
+/* ============================================================ Rosca (PieChart) */
+
+.chart-pie-label,
+.chart-pie-label-line {
+    visibility: hidden;
+}
+
+/* ============================================================ Tooltip dos gráficos */
+
+.tooltip-grafico {
+    -fx-background-color: -gc-gray-200, -gc-branco;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 8 12;
+    -fx-text-fill: -gc-gray-800;
+    -fx-font-size: 12px;
+    -fx-effect: dropshadow(gaussian, -gc-sombra-forte, 10, 0, 0, 2);
+}

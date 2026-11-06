@@ -75,6 +75,25 @@ A janela abre maximizada e mostra **"Conectado ao banco "gestcafe" (PostgreSQL 1
 > desktop (`-pl desktop`), o Maven busca o `core` no repositório local (`~/.m2`), então
 > ele precisa ter sido instalado lá. Ao mudar algo no `core`, rode `install` de novo.
 
+## Tema visual
+
+- Cores: **somente** em `desktop/src/main/resources/css/tokens.css` (looked-up colors como
+  `-gc-vinho`). Os demais CSS e o Java usam só os nomes. O teste `TemaRegrasTest` falha
+  se aparecer hex/rgb em outro arquivo.
+- Fonte Inter embutida (`resources/fonts`, licença OFL). No Windows, pesos 500/600 são
+  famílias separadas: use `-fx-font-family: "Inter SemiBold"` (ou a classe
+  `.fonte-semibold`), nunca `-fx-font-weight: 600`.
+- No perfil `dev`, o app abre o **Catálogo de Componentes** para validar o visual.
+
+### Capturar o catálogo como imagem
+
+```powershell
+.\mvnw.cmd -o -q install -DskipTests
+.\mvnw.cmd -o -q -pl desktop dependency:build-classpath "-Dmdep.outputFile=cp.txt"
+$cp = "desktop\target\classes;" + (Get-Content desktop\cp.txt -Raw)
+java "-Dgestcafe.captura=$PWD\catalogo.png" "-Dgestcafe.captura.sair=true" -cp $cp br.com.gestcafe.desktop.Launcher
+```
+
 ## Perfis do Spring
 
 - `dev` (padrão): banco do Docker em `localhost:5433`. Credenciais vêm das variáveis de
