@@ -1,0 +1,11 @@
+# Perfil de produção (máquina da produtora).
+# A partir da Parte 5, o próprio app inicia um PostgreSQL portátil embutido,
+# ouvindo só em 127.0.0.1 nesta porta. Até lá, este perfil não é usado.
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:54329/gestcafe
+    username: gestcafe
+
+logging:
+  level:
+    br.com.gestcafe: INFO

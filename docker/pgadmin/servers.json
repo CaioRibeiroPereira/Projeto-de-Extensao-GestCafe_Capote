@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "GestCafé - banco local (dev)",
+      "Group": "GestCafé",
+      "Host": "postgres-local",
+      "Port": 5432,
+      "MaintenanceDB": "gestcafe",
+      "Username": "gestcafe",
+      "SSLMode": "prefer"
+    }
+  }
+}

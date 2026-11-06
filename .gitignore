@@ -1,0 +1,24 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.properties
+
+# Segredos locais
+.env
+
+# Logs
+*.log
+logs/
+
+# IDEs (a pasta .vscode é versionada de propósito)
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store

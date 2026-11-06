@@ -1,0 +1,23 @@
+# Configuração comum a todos os perfis.
+# Perfis: "dev" (banco no Docker) e "prod" (banco embutido, a partir da Parte 5).
+spring:
+  application:
+    name: gestcafe-desktop
+  profiles:
+    default: dev
+  main:
+    web-application-type: none   # Spring sem servidor web: só DI, JPA e transações
+    banner-mode: off
+  datasource:
+    hikari:
+      connection-timeout: 5000   # 5 s: se o banco não responder, avisa logo
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: none             # quem cria as tabelas é o Flyway (Parte 5), nunca o Hibernate
+    open-in-view: false
+
+logging:
+  level:
+    root: INFO
+    br.com.gestcafe: DEBUG

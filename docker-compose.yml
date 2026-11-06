@@ -1,0 +1,54 @@
+# Ambiente de DESENVOLVIMENTO do GestCafé Capote.
+# A produtora não usa Docker: na máquina dela o banco é embutido no app (Parte 5).
+#
+#   docker compose up -d      sobe tudo em segundo plano
+#   docker compose ps         mostra o estado (procure "healthy")
+#   docker compose down       desliga (os dados ficam no volume)
+#   docker compose down -v    desliga e APAGA os dados
+
+name: gestcafe
+
+services:
+  postgres-local:
+    image: postgres:16.15-alpine
+    container_name: gestcafe-postgres-local
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
+    ports:
+      - "${DB_LOCAL_PORTA:-5433}:5432"
+    volumes:
+      - postgres-local-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    container_name: gestcafe-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_SENHA}
+      # Modo "desktop": abre direto, sem tela de login do pgAdmin (só para dev).
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORTA:-5050}:80"
+    volumes:
+      - pgadmin-dados:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres-local:
+        condition: service_healthy
+
+volumes:
+  postgres-local-dados:
+  pgadmin-dados:

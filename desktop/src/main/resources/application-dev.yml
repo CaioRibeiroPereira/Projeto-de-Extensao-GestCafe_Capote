@@ -1,0 +1,8 @@
+# Perfil de desenvolvimento: banco "postgres-local" do docker-compose (porta 5433).
+# Os valores padrão abaixo são os mesmos do .env.example (senha só de desenvolvimento).
+# Para usar outros, defina as variáveis de ambiente com o mesmo nome.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_LOCAL_PORTA:5433}/${POSTGRES_DB:gestcafe}
+    username: ${POSTGRES_USER:gestcafe}
+    password: ${POSTGRES_PASSWORD:gestcafe_dev}
