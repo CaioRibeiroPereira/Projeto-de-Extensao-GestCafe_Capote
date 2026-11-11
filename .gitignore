@@ -5,6 +5,9 @@ target/
 # Segredos locais
 .env
 
+# Documentação local (relatórios e prints não vão para o repositório)
+docs/
+
 # Arquivos temporários de dev (classpath e capturas do catálogo)
 cp.txt
 catalogo*.png

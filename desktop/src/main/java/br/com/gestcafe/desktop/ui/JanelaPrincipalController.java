@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import br.com.gestcafe.desktop.banco.StatusBanco;
 import br.com.gestcafe.desktop.banco.StatusBancoService;
+import br.com.gestcafe.desktop.ui.componentes.Tarefas;
 
 /**
  * Controller da janela inicial (provisória, substituída pelo AppShell na Parte 4).
@@ -39,12 +40,7 @@ public class JanelaPrincipalController {
         lblStatus.setText("Verificando conexão com o banco de dados…");
 
         // Task = trabalho em segundo plano (parecido com uma Promise rodando num worker).
-        Task<StatusBanco> consulta = new Task<>() {
-            @Override
-            protected StatusBanco call() {
-                return statusBancoService.consultar();
-            }
-        };
+        Task<StatusBanco> consulta = Tarefas.de(statusBancoService::consultar);
         // onSucceeded/onFailed já rodam na thread da interface: podemos mexer na tela.
         consulta.setOnSucceeded(e -> {
             StatusBanco status = consulta.getValue();
@@ -56,8 +52,6 @@ public class JanelaPrincipalController {
             lblStatus.setText("Não foi possível falar com o banco de dados.");
         });
 
-        Thread thread = new Thread(consulta, "consulta-status-banco");
-        thread.setDaemon(true);
-        thread.start();
+        Tarefas.executar(consulta);
     }
 }

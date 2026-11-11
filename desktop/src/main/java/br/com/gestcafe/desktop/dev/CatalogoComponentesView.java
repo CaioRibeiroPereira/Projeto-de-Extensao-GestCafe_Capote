@@ -1,8 +1,14 @@
 package br.com.gestcafe.desktop.dev;
 
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.Month;
+import java.time.YearMonth;
 import java.util.List;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.geometry.Pos;
@@ -14,10 +20,10 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
-import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -25,7 +31,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.slf4j.Logger;
@@ -36,15 +41,23 @@ import org.springframework.stereotype.Component;
 
 import br.com.gestcafe.desktop.banco.StatusBanco;
 import br.com.gestcafe.desktop.banco.StatusBancoService;
+import br.com.gestcafe.desktop.ui.componentes.Avatar;
+import br.com.gestcafe.desktop.ui.componentes.Badge;
+import br.com.gestcafe.desktop.ui.componentes.BarraProgresso;
+import br.com.gestcafe.desktop.ui.componentes.Botoes;
+import br.com.gestcafe.desktop.ui.componentes.Botoes.Tamanho;
+import br.com.gestcafe.desktop.ui.componentes.Botoes.Variante;
+import br.com.gestcafe.desktop.ui.componentes.CabecalhoPagina;
+import br.com.gestcafe.desktop.ui.componentes.EstadoVazio;
+import br.com.gestcafe.desktop.ui.componentes.Fmt;
+import br.com.gestcafe.desktop.ui.componentes.Status;
+import br.com.gestcafe.desktop.ui.componentes.Tarefas;
 
 /**
  * Catálogo de Componentes: vitrine do tema, SOMENTE no perfil "dev".
  *
  * <p>Serve para validar o visual (seção 5 do guia) antes de construir as telas.
- * Os textos de exemplo daqui são de demonstração e nunca aparecem para a usuária.</p>
- *
- * <p>Na Parte 2 os elementos são controles JavaFX com as classes CSS do tema.
- * Na Parte 3 eles serão trocados pelos componentes reutilizáveis (Botoes, Badge...).</p>
+ * Os valores de exemplo daqui são de demonstração e nunca aparecem para a usuária.</p>
  */
 @Component
 @Profile("dev")
@@ -55,6 +68,7 @@ public class CatalogoComponentesView {
     public static final String ID_CONTEUDO = "catalogo-conteudo";
 
     private static final Logger log = LoggerFactory.getLogger(CatalogoComponentesView.class);
+    private static final List<String> TONS = List.of("50", "100", "200", "500", "600", "700", "800");
 
     private final StatusBancoService statusBancoService;
 
@@ -69,8 +83,12 @@ public class CatalogoComponentesView {
                 secao("Cores", cores()),
                 secao("Botões", botoes()),
                 secao("Campos", campos()),
-                secao("Selos (badges)", badges()),
-                secao("Barras de progresso", barras()),
+                secao("Selos (Badge + Status)", badges()),
+                secao("Barras de progresso (BarraProgresso)", barras()),
+                secao("Formatação pt-BR (Fmt)", formatacao()),
+                secao("Avatar", avatares()),
+                secao("Cabeçalho de página (CabecalhoPagina)", cabecalhoExemplo()),
+                secao("Estado vazio (EstadoVazio)", estadoVazio()),
                 secao("Cards e caixas", cardsECaixas()),
                 secao("Ícones (Feather)", icones()));
         conteudo.setId(ID_CONTEUDO);
@@ -79,18 +97,22 @@ public class CatalogoComponentesView {
         ScrollPane rolagem = new ScrollPane(conteudo);
         rolagem.setFitToWidth(true);
         rolagem.getStyleClass().add("area-conteudo");
+        // Sem isto, o JavaFX entrega o foco inicial a um controle lá embaixo e a página abre rolada.
+        Platform.runLater(() -> {
+            rolagem.requestFocus();
+            rolagem.setVvalue(0);
+        });
         return rolagem;
     }
 
     // ------------------------------------------------------------------ Seções
 
     private Node cabecalho() {
-        Label titulo = rotulo("Catálogo de Componentes", "page-title");
-        Label subtitulo = rotulo(
-                "Somente no perfil dev. Confira aqui o visual do tema antes de seguir.", "page-subtitle");
+        CabecalhoPagina cabecalho = new CabecalhoPagina("Catálogo de Componentes",
+                "Somente no perfil dev. Confira aqui o visual do tema antes de seguir.");
         Label status = rotulo("Verificando conexão com o banco de dados…", "text-xs");
         verificarBanco(status);
-        return new VBox(4, titulo, subtitulo, status);
+        return new VBox(4, cabecalho, status);
     }
 
     private Node tipografia() {
@@ -129,37 +151,44 @@ public class CatalogoComponentesView {
                 escala("cyan", TONS));
     }
 
-    private static final List<String> TONS = List.of("50", "100", "200", "500", "600", "700", "800");
-
     private Node botoes() {
         FlowPane variantes = linha(
-                botao("Adicionar Terreno", Feather.PLUS, "btn-default"),
-                botao("Exportar", Feather.DOWNLOAD, "btn-outline"),
-                botao("Excluir", Feather.TRASH_2, "btn-destructive"),
-                botao("Repor", Feather.REFRESH_CW, "btn-amber"),
-                botao("Cancelar", null, "btn-secondary"),
-                botao("Detalhes", Feather.EYE, "btn-ghost"),
-                botao("Esqueceu sua senha?", null, "btn-link"));
+                Botoes.primario("Adicionar Terreno", Feather.PLUS),
+                Botoes.contorno("Exportar", Feather.DOWNLOAD),
+                Botoes.destrutivo("Excluir", Feather.TRASH_2),
+                Botoes.ambar("Repor", Feather.REFRESH_CW),
+                Botoes.secundario("Cancelar"),
+                Botoes.fantasma("Detalhes", Feather.EYE),
+                Botoes.link("Esqueceu sua senha?"));
 
-        Button iconeGrande = botao(null, Feather.EDIT_2, "btn-outline", "btn-icon");
-        Button iconePequeno = botao(null, Feather.X, "btn-ghost", "btn-icon", "btn-sm");
         FlowPane tamanhos = linha(
-                botao("Pequeno (32)", Feather.PLUS, "btn-default", "btn-sm"),
-                botao("Normal (36)", Feather.PLUS, "btn-default"),
-                botao("Grande (44)", Feather.PLUS, "btn-default", "btn-lg"),
-                iconeGrande,
-                iconePequeno);
+                Botoes.criar(Variante.PRIMARIO, Tamanho.PEQUENO, "Pequeno (32)", Feather.PLUS),
+                Botoes.criar(Variante.PRIMARIO, Tamanho.NORMAL, "Normal (36)", Feather.PLUS),
+                Botoes.criar(Variante.PRIMARIO, Tamanho.GRANDE, "Grande (44)", Feather.PLUS),
+                Botoes.icone(Feather.EDIT_2, Variante.CONTORNO, "Editar"),
+                Botoes.icone(Feather.X, Variante.FANTASMA, "Fechar"));
 
-        Button desabilitado = botao("Salvando…", null, "btn-default");
-        desabilitado.setDisable(true);
-        Button desabilitadoOutline = botao("Indisponível (em breve)", null, "btn-outline");
-        desabilitadoOutline.setDisable(true);
-        FlowPane estados = linha(desabilitado, desabilitadoOutline);
+        Button indisponivel = Botoes.contorno("Indisponível (em breve)", null);
+        indisponivel.setDisable(true);
+
+        // Demonstração do estado ocupado: tarefa falsa de 2 s (só existe no catálogo).
+        Label resultado = rotulo("", "text-xs");
+        Button salvar = Botoes.primario("Salvar", Feather.CHECK);
+        salvar.setOnAction(e -> {
+            Task<String> tarefa = Tarefas.de(() -> {
+                Thread.sleep(2000);
+                return "Salvo às " + java.time.LocalTime.now().withNano(0);
+            });
+            tarefa.setOnSucceeded(ev -> resultado.setText(tarefa.getValue()));
+            Botoes.executar(salvar, "Salvando…", tarefa);
+        });
+        HBox ocupado = new HBox(12, salvar, indisponivel, resultado);
+        ocupado.setAlignment(Pos.CENTER_LEFT);
 
         return new VBox(12,
                 legenda("Variantes"), variantes,
-                legenda("Tamanhos"), tamanhos,
-                legenda("Desabilitado"), estados,
+                legenda("Tamanhos e só ícone"), tamanhos,
+                legenda("Ocupado e desabilitado (clique em Salvar)"), ocupado,
                 rotulo("Passe o mouse para ver o hover. Use Tab para ver o anel de foco.", "text-xs"));
     }
 
@@ -173,14 +202,12 @@ public class CatalogoComponentesView {
         senha.getStyleClass().add("campo");
 
         ComboBox<String> status = new ComboBox<>(FXCollections.observableArrayList(
-                "Em Produção", "Pré-colheita", "Manutenção"));
+                Status.EM_PRODUCAO.rotulo(), Status.PRE_COLHEITA.rotulo(), Status.MANUTENCAO.rotulo()));
         status.setPromptText("Selecione o status");
         status.getStyleClass().add("campo");
-        status.setMaxWidth(Double.MAX_VALUE);
 
         DatePicker data = new DatePicker(LocalDate.now());
         data.getStyleClass().add("campo");
-        data.setMaxWidth(Double.MAX_VALUE);
 
         TextArea observacoes = new TextArea();
         observacoes.setPromptText("Observações (opcional)");
@@ -198,9 +225,7 @@ public class CatalogoComponentesView {
         lembrar.setSelected(true);
         CheckBox naoMarcado = new CheckBox("Receber avisos de colheita");
 
-        GridPane grade = new GridPane();
-        grade.setHgap(24);
-        grade.setVgap(16);
+        GridPane grade = gradeDuasColunas();
         grade.add(campo("Nome", nome, null, null), 0, 0);
         grade.add(campo("Senha", senha, null, null), 1, 0);
         grade.add(campo("Status (Select)", status, null, null), 0, 1);
@@ -209,39 +234,91 @@ public class CatalogoComponentesView {
         grade.add(campo("Desabilitado", desabilitado, null, "Somente leitura"), 1, 2);
         grade.add(campo("Observações (Textarea)", observacoes, null, null), 0, 3, 2, 1);
         grade.add(new HBox(24, lembrar, naoMarcado), 0, 4, 2, 1);
-        for (int i = 0; i < 2; i++) {
-            var coluna = new javafx.scene.layout.ColumnConstraints();
-            coluna.setPercentWidth(50);
-            grade.getColumnConstraints().add(coluna);
-        }
+        grade.add(rotulo("Os componentes de formulário (CampoFormulario, Select, Data…) chegam no Bloco B.",
+                "text-xs"), 0, 5, 2, 1);
         return grade;
     }
 
     private Node badges() {
         return new VBox(12,
-                legenda("Terrenos"),
-                linha(badge("Em Produção", "em-producao"), badge("Pré-colheita", "pre-colheita"),
-                        badge("Manutenção", "manutencao")),
-                legenda("Colheitas"),
-                linha(badge("Em Andamento", "em-andamento"), badge("Finalizando", "finalizando"),
-                        badge("Concluída", "concluida")),
-                legenda("Funcionários"),
-                linha(badge("Ativo", "ativo"), badge("Férias", "ferias"), badge("Inativo", "inativo")),
-                legenda("Estoque"),
-                linha(badge("Normal", "normal"), badge("Baixo", "baixo"), badge("Crítico", "critico")),
-                legenda("Relatórios"),
-                linha(badge("PDF", "pdf"), badge("Anual", "anual"), badge("Mensal", "mensal"),
-                        badge("Semanal", "semanal"), badge("Por Lote", "por-lote")),
-                legenda("Outros"),
-                linha(badge("Fertilizante", "categoria"), badgeVoce()));
+                legenda("Terrenos"), linhaBadges(Status.EM_PRODUCAO, Status.PRE_COLHEITA, Status.MANUTENCAO),
+                legenda("Colheitas"), linhaBadges(Status.EM_ANDAMENTO, Status.FINALIZANDO, Status.CONCLUIDA),
+                legenda("Funcionários"), linhaBadges(Status.ATIVO, Status.FERIAS, Status.INATIVO),
+                legenda("Estoque"), linhaBadges(Status.NORMAL, Status.BAIXO, Status.CRITICO),
+                legenda("Relatórios"), linhaBadges(Status.PDF, Status.ANUAL, Status.MENSAL, Status.SEMANAL,
+                        Status.POR_LOTE),
+                legenda("Outros"), linha(Badge.categoria("Fertilizante"), new Badge(Status.VOCE)));
     }
 
     private Node barras() {
         return new VBox(12,
-                barra("Normal — 75%", 0.75, null),
-                barra("Atenção (≤ 40%) — 35%", 0.35, "atencao"),
-                barra("Perigo (≤ 20%) — 15%", 0.15, "perigo"),
-                rotulo("A regra que escolhe a cor pelo percentual chega na Parte 3.", "text-xs"));
+                barra("Colheita (sempre vinho) — 65%", new BarraProgresso(65)),
+                barra("Estoque por nível — 75% (normal)", BarraProgresso.porNivel(75)),
+                barra("Estoque por nível — 35% (≤ 40%: atenção)", BarraProgresso.porNivel(35)),
+                barra("Estoque por nível — 15% (≤ 20%: perigo)", BarraProgresso.porNivel(15)),
+                rotulo("A cor por nível vem da regra única NivelEstoque (módulo core).", "text-xs"));
+    }
+
+    private Node formatacao() {
+        Instant agora = Instant.now();
+        GridPane grade = gradeDuasColunas();
+        Object[][] exemplos = {
+                {"Fmt.moeda(1234.5)", Fmt.moeda(new BigDecimal("1234.5"))},
+                {"Fmt.moeda(-89.9)", Fmt.moeda(new BigDecimal("-89.9"))},
+                {"Fmt.moedaCompacta(12500)", Fmt.moedaCompacta(12_500)},
+                {"Fmt.numero(1234.567)", Fmt.numero(new BigDecimal("1234.567"))},
+                {"Fmt.percentual(35.5)", Fmt.percentual(35.5)},
+                {"Fmt.sacas(1) / sacas(1234)", Fmt.sacas(1) + " / " + Fmt.sacas(1234)},
+                {"Fmt.hectares(12.5)", Fmt.hectares(new BigDecimal("12.5"))},
+                {"Fmt.data(hoje)", Fmt.data(LocalDate.now())},
+                {"Fmt.dataPorExtenso(hoje)", Fmt.dataPorExtenso(LocalDate.now())},
+                {"Fmt.mesAno(este mês)", Fmt.mesAno(YearMonth.now())},
+                {"Fmt.mesAbreviado(NOVEMBER)", Fmt.mesAbreviado(Month.NOVEMBER)},
+                {"Fmt.haQuanto(5 min atrás)", Fmt.haQuanto(agora.minus(Duration.ofMinutes(5)))},
+                {"Fmt.haQuanto(3 dias atrás)", Fmt.haQuanto(agora.minus(Duration.ofDays(3)))},
+                {"Fmt.moeda(null)", Fmt.moeda(null)},
+        };
+        for (int i = 0; i < exemplos.length; i++) {
+            Label chamada = rotulo((String) exemplos[i][0], "catalogo-legenda");
+            Label valor = rotulo((String) exemplos[i][1], "text-sm", "fonte-semibold");
+            HBox item = new HBox(16, chamada, valor);
+            item.setAlignment(Pos.CENTER_LEFT);
+            chamada.setMinWidth(220);
+            grade.add(item, i % 2, i / 2);
+        }
+        return grade;
+    }
+
+    private Node avatares() {
+        FlowPane linha = linha(
+                new Avatar("Maria das Graças Souza"),
+                new Avatar("João Pedro"),
+                new Avatar("Ana"),
+                new Avatar("Maria das Graças Souza", true),
+                new Avatar("João Pedro", true));
+        return new VBox(8, linha, rotulo("Normal (40px) e pequeno (32px). Iniciais: primeiro e último nome.",
+                "text-xs"));
+    }
+
+    private Node cabecalhoExemplo() {
+        Button acao = Botoes.primario("Adicionar Terreno", Feather.PLUS);
+        Label clique = rotulo("", "text-xs");
+        acao.setOnAction(e -> clique.setText("Clicou em \"Adicionar Terreno\" (exemplo)"));
+        VBox caixa = new VBox(8,
+                new CabecalhoPagina("Terrenos", "Gerencie as áreas de plantio da fazenda", acao),
+                clique);
+        caixa.getStyleClass().add("caixa");
+        return caixa;
+    }
+
+    private Node estadoVazio() {
+        Label clique = rotulo("", "text-xs");
+        EstadoVazio vazio = new EstadoVazio(Feather.MAP, "Nenhum terreno cadastrado ainda.",
+                "Adicionar o primeiro", () -> clique.setText("Clicou em \"Adicionar o primeiro\" (exemplo)"));
+        VBox caixa = new VBox(vazio, clique);
+        caixa.setAlignment(Pos.CENTER);
+        caixa.getStyleClass().add("caixa");
+        return caixa;
     }
 
     private Node cardsECaixas() {
@@ -249,19 +326,17 @@ public class CatalogoComponentesView {
                 rotulo("Card", "card-title"),
                 rotulo("Raio 12, borda gray-200, sombra leve, padding 20.", "text-sm"));
         card.getStyleClass().add("card");
-        HBox.setHgrow(card, Priority.ALWAYS);
-        card.setMaxWidth(Double.MAX_VALUE);
 
         VBox caixa = new VBox(4, rotulo("Área", "text-xs"), rotulo("12,5 ha", "text-sm", "fonte-semibold"));
         caixa.getStyleClass().add("caixa");
-        HBox.setHgrow(caixa, Priority.ALWAYS);
-        caixa.setMaxWidth(Double.MAX_VALUE);
 
         VBox destaque = new VBox(4, rotulo("Etapa", "text-xs"), rotulo("Secagem", "text-sm", "fonte-semibold"));
         destaque.getStyleClass().add("caixa-destaque");
-        HBox.setHgrow(destaque, Priority.ALWAYS);
-        destaque.setMaxWidth(Double.MAX_VALUE);
 
+        for (Region r : List.of(card, caixa, destaque)) {
+            HBox.setHgrow(r, Priority.ALWAYS);
+            r.setMaxWidth(Double.MAX_VALUE);
+        }
         HBox linha = new HBox(16, card, caixa, destaque);
         linha.setAlignment(Pos.TOP_LEFT);
         return linha;
@@ -277,8 +352,7 @@ public class CatalogoComponentesView {
             FontIcon fi = new FontIcon(icone);
             fi.setIconSize(20);
             fi.getStyleClass().add("icone-cinza");
-            Label nome = rotulo(icone.name().toLowerCase().replace('_', '-'), "catalogo-legenda");
-            VBox item = new VBox(6, fi, nome);
+            VBox item = new VBox(6, fi, rotulo(icone.name().toLowerCase().replace('_', '-'), "catalogo-legenda"));
             item.setAlignment(Pos.CENTER);
             item.setMinWidth(88);
             linha.getChildren().add(item);
@@ -289,7 +363,9 @@ public class CatalogoComponentesView {
         FontIcon verde = new FontIcon(Feather.COFFEE);
         verde.setIconSize(24);
         verde.getStyleClass().add("icone-verde");
-        return new VBox(16, linha, new HBox(12, vinho, verde, rotulo("Cores por classe: .icone-vinho e .icone-verde", "text-xs")));
+        HBox cores = new HBox(12, vinho, verde, rotulo("Cores por classe: .icone-vinho e .icone-verde", "text-xs"));
+        cores.setAlignment(Pos.CENTER_LEFT);
+        return new VBox(16, linha, cores);
     }
 
     // ------------------------------------------------------------------ Auxiliares
@@ -301,10 +377,9 @@ public class CatalogoComponentesView {
     }
 
     private Node amostraTexto(String texto, String classe, String descricao) {
-        Label exemplo = rotulo(texto, classe);
         Label legenda = rotulo(descricao, "catalogo-legenda");
         legenda.setMinWidth(300);
-        HBox linha = new HBox(24, legenda, exemplo);
+        HBox linha = new HBox(24, legenda, rotulo(texto, classe));
         linha.setAlignment(Pos.CENTER_LEFT);
         return linha;
     }
@@ -331,16 +406,6 @@ public class CatalogoComponentesView {
         return caixa;
     }
 
-    private Button botao(String texto, Ikon icone, String... classes) {
-        Button botao = new Button(texto);
-        botao.getStyleClass().add("btn");
-        botao.getStyleClass().addAll(classes);
-        if (icone != null) {
-            botao.setGraphic(new FontIcon(icone));
-        }
-        return botao;
-    }
-
     private Node campo(String rotulo, Region controle, String erro, String ajuda) {
         controle.setMaxWidth(Double.MAX_VALUE);
         VBox caixa = new VBox(6, rotulo(rotulo, "campo-rotulo"), controle);
@@ -353,26 +418,28 @@ public class CatalogoComponentesView {
         return caixa;
     }
 
-    private Label badge(String texto, String variante) {
-        Label badge = new Label(texto);
-        badge.getStyleClass().addAll("badge", "badge-" + variante);
-        return badge;
-    }
-
-    private Label badgeVoce() {
-        Label badge = badge("Você", "voce");
-        badge.setGraphic(new FontIcon(Feather.SHIELD));
-        return badge;
-    }
-
-    private Node barra(String texto, double valor, String classe) {
-        ProgressBar barra = new ProgressBar(valor);
-        barra.getStyleClass().add("barra-progresso");
-        if (classe != null) {
-            barra.getStyleClass().add(classe);
-        }
-        barra.setMaxWidth(Double.MAX_VALUE);
+    private Node barra(String texto, BarraProgresso barra) {
         return new VBox(6, rotulo(texto, "text-xs"), barra);
+    }
+
+    private FlowPane linhaBadges(Status... status) {
+        FlowPane linha = linha();
+        for (Status s : status) {
+            linha.getChildren().add(new Badge(s));
+        }
+        return linha;
+    }
+
+    private GridPane gradeDuasColunas() {
+        GridPane grade = new GridPane();
+        grade.setHgap(24);
+        grade.setVgap(16);
+        for (int i = 0; i < 2; i++) {
+            ColumnConstraints coluna = new ColumnConstraints();
+            coluna.setPercentWidth(50);
+            grade.getColumnConstraints().add(coluna);
+        }
+        return grade;
     }
 
     private FlowPane linha(Node... nos) {
@@ -382,7 +449,7 @@ public class CatalogoComponentesView {
     }
 
     private Label legenda(String texto) {
-        return rotulo(texto.toUpperCase(), "tabela-cabecalho");
+        return rotulo(texto.toUpperCase(Fmt.PT_BR), "tabela-cabecalho");
     }
 
     private Label rotulo(String texto, String... classes) {
@@ -392,12 +459,7 @@ public class CatalogoComponentesView {
     }
 
     private void verificarBanco(Label status) {
-        Task<StatusBanco> consulta = new Task<>() {
-            @Override
-            protected StatusBanco call() {
-                return statusBancoService.consultar();
-            }
-        };
+        Task<StatusBanco> consulta = Tarefas.de(statusBancoService::consultar);
         consulta.setOnSucceeded(e -> {
             status.setText(consulta.getValue().descricao());
             status.getStyleClass().add("catalogo-status-ok");
@@ -407,8 +469,6 @@ public class CatalogoComponentesView {
             status.setText("Não foi possível falar com o banco de dados.");
             status.getStyleClass().add("catalogo-status-erro");
         });
-        Thread thread = new Thread(consulta, "catalogo-status-banco");
-        thread.setDaemon(true);
-        thread.start();
+        Tarefas.executar(consulta);
     }
 }

@@ -26,8 +26,7 @@ gestcafe-capote/
 ├── docker-compose.yml   # postgres-local (5433) + pgAdmin (5050), só para desenvolvimento
 ├── .env.example         # modelo das variáveis do Docker (copie para .env)
 ├── core/                # entidades, enums, DTOs e regras de negócio
-├── desktop/             # aplicativo JavaFX + Spring
-└── docs/                # documentação (padrões, guia de estilo)
+└── desktop/             # aplicativo JavaFX + Spring
 ```
 
 ## Pré-requisitos

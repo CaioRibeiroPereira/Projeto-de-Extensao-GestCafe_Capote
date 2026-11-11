@@ -540,6 +540,68 @@
     -fx-icon-color: -gc-verde;
 }
 
+/* ============================================================ Botão ocupado ("Salvando…") */
+
+/* Desabilitado, mas sem ficar tão apagado quanto um botão indisponível */
+.btn.ocupado:disabled {
+    -fx-opacity: 0.85;
+}
+
+/* ============================================================ Avatar */
+
+.avatar {
+    -fx-background-color: -gc-vinho;
+    -fx-background-radius: 999;
+    -fx-min-width: 40;
+    -fx-pref-width: 40;
+    -fx-max-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-max-height: 40;
+}
+
+.avatar-pequeno {
+    -fx-min-width: 32;
+    -fx-pref-width: 32;
+    -fx-max-width: 32;
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+    -fx-max-height: 32;
+}
+
+.avatar-texto {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-branco;
+}
+
+.avatar-pequeno .avatar-texto {
+    -fx-font-size: 12px;
+}
+
+/* ============================================================ Cabeçalho de página */
+
+.cabecalho-pagina {
+    -fx-padding: 0 0 8 0;
+}
+
+/* ============================================================ Estado vazio */
+
+.estado-vazio {
+    -fx-padding: 48 24;
+}
+
+.estado-vazio-icone {
+    -fx-icon-size: 48;
+    -fx-icon-color: -gc-gray-300;
+}
+
+.estado-vazio-texto {
+    -fx-font-size: 15px;
+    -fx-text-fill: -gc-gray-500;
+    -fx-text-alignment: center;
+}
+
 /* ============================================================ Catálogo (somente perfil dev) */
 
 .catalogo-amostra-cor {
