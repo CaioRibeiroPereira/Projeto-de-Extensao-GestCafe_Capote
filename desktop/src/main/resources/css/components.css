@@ -602,6 +602,71 @@
     -fx-text-alignment: center;
 }
 
+/* ============================================================ Campo com ícone */
+
+.campo-com-icone > .text-field.campo,
+.campo-com-icone > .password-field.campo {
+    -fx-padding: 0 12 0 38;
+}
+
+.campo-icone {
+    -fx-icon-size: 16;
+    -fx-icon-color: -gc-gray-400;
+}
+
+.campo-com-icone:focus-within > .campo-icone {
+    -fx-icon-color: -gc-vinho;
+}
+
+/* ============================================================ KPI (card de indicador) */
+
+/*
+ * Faixa de 4px à esquerda com 3 camadas de fundo:
+ *   1) cor da faixa (o card inteiro, arredondado)
+ *   2) borda cinza, começando 4px depois da faixa
+ *   3) fundo branco, 1px para dentro da borda
+ * A cor vem da variável -gc-kpi-cor, trocada pela classe da variante.
+ */
+.kpi-card {
+    -gc-kpi-cor: -gc-vinho;
+    -fx-background-color: -gc-kpi-cor, -gc-gray-200, -gc-branco;
+    -fx-background-insets: 0, 0 0 0 4, 1 1 1 5;
+    -fx-background-radius: 12, 0 12 12 0, 0 11 11 0;
+    -fx-padding: 20 20 20 24;
+    -fx-effect: dropshadow(gaussian, -gc-sombra, 10, 0, 0, 2);
+}
+
+.kpi-vinho   { -gc-kpi-cor: -gc-vinho; }
+.kpi-dourado { -gc-kpi-cor: -gc-dourado; }
+.kpi-azul    { -gc-kpi-cor: -gc-azul; }
+.kpi-marrom  { -gc-kpi-cor: -gc-marrom; }
+
+.kpi-titulo {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-500;
+}
+
+.kpi-icone {
+    -fx-icon-size: 18;
+    -fx-icon-color: -gc-gray-400;
+}
+
+.kpi-indicador {
+    -fx-font-size: 12px;
+    -fx-graphic-text-gap: 4;
+    -fx-text-fill: -gc-gray-500;
+}
+.kpi-indicador .ikonli-font-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: -gc-gray-500;
+}
+
+.kpi-positivo { -fx-text-fill: -gc-green-700; }
+.kpi-positivo .ikonli-font-icon { -fx-icon-color: -gc-green-700; }
+.kpi-negativo { -fx-text-fill: -gc-red-600; }
+.kpi-negativo .ikonli-font-icon { -fx-icon-color: -gc-red-600; }
+
 /* ============================================================ Catálogo (somente perfil dev) */
 
 .catalogo-amostra-cor {

@@ -9,19 +9,14 @@ import java.time.YearMonth;
 import java.util.List;
 
 import javafx.application.Platform;
-import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
@@ -47,9 +42,17 @@ import br.com.gestcafe.desktop.ui.componentes.BarraProgresso;
 import br.com.gestcafe.desktop.ui.componentes.Botoes;
 import br.com.gestcafe.desktop.ui.componentes.Botoes.Tamanho;
 import br.com.gestcafe.desktop.ui.componentes.Botoes.Variante;
+import br.com.gestcafe.desktop.ui.componentes.AreaTexto;
 import br.com.gestcafe.desktop.ui.componentes.CabecalhoPagina;
+import br.com.gestcafe.desktop.ui.componentes.CampoComIcone;
+import br.com.gestcafe.desktop.ui.componentes.CampoFormulario;
+import br.com.gestcafe.desktop.ui.componentes.Data;
 import br.com.gestcafe.desktop.ui.componentes.EstadoVazio;
 import br.com.gestcafe.desktop.ui.componentes.Fmt;
+import br.com.gestcafe.desktop.ui.componentes.GradeResponsiva;
+import br.com.gestcafe.desktop.ui.componentes.KpiCard;
+import br.com.gestcafe.desktop.ui.componentes.Responsivo;
+import br.com.gestcafe.desktop.ui.componentes.Select;
 import br.com.gestcafe.desktop.ui.componentes.Status;
 import br.com.gestcafe.desktop.ui.componentes.Tarefas;
 
@@ -82,7 +85,8 @@ public class CatalogoComponentesView {
                 secao("Tipografia", tipografia()),
                 secao("Cores", cores()),
                 secao("Botões", botoes()),
-                secao("Campos", campos()),
+                secao("Indicadores (KpiCard + GradeResponsiva)", kpis()),
+                secao("Formulário (CampoFormulario, CampoComIcone, Select, Data, AreaTexto)", campos()),
                 secao("Selos (Badge + Status)", badges()),
                 secao("Barras de progresso (BarraProgresso)", barras()),
                 secao("Formatação pt-BR (Fmt)", formatacao()),
@@ -193,50 +197,82 @@ public class CatalogoComponentesView {
     }
 
     private Node campos() {
-        TextField nome = new TextField();
-        nome.setPromptText("Ex.: Talhão da Serra");
-        nome.getStyleClass().add("campo");
+        CampoFormulario email = new CampoFormulario("E-mail (CampoComIcone)",
+                CampoComIcone.texto(Feather.MAIL, "seu@email.com"));
+        CampoFormulario senha = new CampoFormulario("Senha (CampoComIcone)",
+                CampoComIcone.senha(Feather.LOCK, "Sua senha"));
 
-        PasswordField senha = new PasswordField();
-        senha.setPromptText("Sua senha");
-        senha.getStyleClass().add("campo");
+        TextField campoNome = new TextField();
+        campoNome.setPromptText("Ex.: Talhão da Serra");
+        CampoFormulario nome = new CampoFormulario("Nome do terreno", campoNome);
 
-        ComboBox<String> status = new ComboBox<>(FXCollections.observableArrayList(
-                Status.EM_PRODUCAO.rotulo(), Status.PRE_COLHEITA.rotulo(), Status.MANUTENCAO.rotulo()));
-        status.setPromptText("Selecione o status");
-        status.getStyleClass().add("campo");
+        Select<Status> selectStatus = new Select<>("Selecione o status", Status::rotulo);
+        selectStatus.setItens(List.of(Status.EM_PRODUCAO, Status.PRE_COLHEITA, Status.MANUTENCAO));
+        CampoFormulario status = new CampoFormulario("Status (Select)", selectStatus);
 
-        DatePicker data = new DatePicker(LocalDate.now());
-        data.getStyleClass().add("campo");
+        Data campoData = new Data();
+        CampoFormulario data = new CampoFormulario("Próxima colheita (Data)", campoData);
+        data.setAjuda("Digite dd/mm/aaaa ou escolha no calendário.");
 
-        TextArea observacoes = new TextArea();
-        observacoes.setPromptText("Observações (opcional)");
-        observacoes.getStyleClass().add("campo");
-        observacoes.setWrapText(true);
+        TextField campoBloqueado = new TextField("Campo bloqueado");
+        campoBloqueado.setDisable(true);
+        CampoFormulario bloqueado = new CampoFormulario("Desabilitado", campoBloqueado);
+        bloqueado.setAjuda("Somente leitura");
 
-        TextField comErro = new TextField("abc");
-        comErro.getStyleClass().addAll("campo", "erro");
-
-        TextField desabilitado = new TextField("Campo bloqueado");
-        desabilitado.getStyleClass().add("campo");
-        desabilitado.setDisable(true);
+        CampoFormulario observacoes = new CampoFormulario("Observações (AreaTexto)",
+                new AreaTexto("Observações (opcional)"));
 
         CheckBox lembrar = new CheckBox("Lembrar acesso");
         lembrar.setSelected(true);
         CheckBox naoMarcado = new CheckBox("Receber avisos de colheita");
 
+        // Demonstração de validação: campos vazios mostram o erro embaixo.
+        Button validar = Botoes.primario("Validar", Feather.CHECK_CIRCLE);
+        Button limpar = Botoes.contorno("Limpar erros", Feather.X);
+        validar.setOnAction(e -> {
+            exigir(email, ((CampoComIcone) email.getControle()).getText(), "Informe o e-mail.");
+            exigir(senha, ((CampoComIcone) senha.getControle()).getText(), "Informe a senha.");
+            exigir(nome, campoNome.getText(), "Informe o nome do terreno.");
+            status.setErro(selectStatus.getValue() == null ? "Escolha um status." : null);
+            data.setErro(campoData.getValue() == null ? "Informe a data da próxima colheita." : null);
+        });
+        limpar.setOnAction(e -> List.of(email, senha, nome, status, data).forEach(CampoFormulario::limparErro));
+
         GridPane grade = gradeDuasColunas();
-        grade.add(campo("Nome", nome, null, null), 0, 0);
-        grade.add(campo("Senha", senha, null, null), 1, 0);
-        grade.add(campo("Status (Select)", status, null, null), 0, 1);
-        grade.add(campo("Próxima colheita (Data)", data, null, null), 1, 1);
-        grade.add(campo("Área (ha)", comErro, "Informe um número maior que zero.", null), 0, 2);
-        grade.add(campo("Desabilitado", desabilitado, null, "Somente leitura"), 1, 2);
-        grade.add(campo("Observações (Textarea)", observacoes, null, null), 0, 3, 2, 1);
+        grade.add(email, 0, 0);
+        grade.add(senha, 1, 0);
+        grade.add(nome, 0, 1);
+        grade.add(status, 1, 1);
+        grade.add(data, 0, 2);
+        grade.add(bloqueado, 1, 2);
+        grade.add(observacoes, 0, 3, 2, 1);
         grade.add(new HBox(24, lembrar, naoMarcado), 0, 4, 2, 1);
-        grade.add(rotulo("Os componentes de formulário (CampoFormulario, Select, Data…) chegam no Bloco B.",
-                "text-xs"), 0, 5, 2, 1);
+        grade.add(new HBox(12, validar, limpar), 0, 5, 2, 1);
         return grade;
+    }
+
+    private static void exigir(CampoFormulario campo, String valor, String mensagem) {
+        campo.setErro(valor == null || valor.isBlank() ? mensagem : null);
+    }
+
+    private Node kpis() {
+        KpiCard producao = new KpiCard("Produção Total", Feather.PACKAGE, KpiCard.Cor.VINHO);
+        producao.setValor(Fmt.sacas(1234));
+        producao.setIndicador("+12% vs. ano anterior", KpiCard.Tendencia.POSITIVA);
+
+        KpiCard resultado = new KpiCard("Resultado Financeiro", Feather.DOLLAR_SIGN, KpiCard.Cor.DOURADO);
+        resultado.setValor(Fmt.moeda(new BigDecimal("48250.90")));
+        resultado.setIndicador("-3% vs. mês anterior", KpiCard.Tendencia.NEGATIVA);
+
+        KpiCard chuva = new KpiCard("Chuva no Mês", Feather.CLOUD_RAIN, KpiCard.Cor.AZUL);
+        chuva.setValor("86 mm");
+        chuva.setIndicador("Dentro da média", KpiCard.Tendencia.NEUTRA);
+
+        KpiCard semDado = new KpiCard("Qualidade Média (sem dados)", Feather.AWARD, KpiCard.Cor.MARROM);
+
+        GradeResponsiva grade = new GradeResponsiva(Responsivo.KPIS, producao, resultado, chuva, semDado);
+        return new VBox(12, grade, rotulo("Valores de demonstração. Sem dado, o card mostra \"—\". "
+                + "Diminua a janela: 4 → 2 → 1 coluna.", "text-xs"));
     }
 
     private Node badges() {
@@ -403,18 +439,6 @@ public class CatalogoComponentesView {
         amostra.setStyle("-fx-background-color: -gc-borda, " + token + "; -fx-background-insets: 0, 1;");
         VBox caixa = new VBox(4, amostra, rotulo(legenda, "catalogo-legenda"));
         caixa.setAlignment(Pos.TOP_CENTER);
-        return caixa;
-    }
-
-    private Node campo(String rotulo, Region controle, String erro, String ajuda) {
-        controle.setMaxWidth(Double.MAX_VALUE);
-        VBox caixa = new VBox(6, rotulo(rotulo, "campo-rotulo"), controle);
-        if (erro != null) {
-            caixa.getChildren().add(rotulo(erro, "campo-mensagem-erro"));
-        }
-        if (ajuda != null) {
-            caixa.getChildren().add(rotulo(ajuda, "campo-ajuda"));
-        }
         return caixa;
     }
 

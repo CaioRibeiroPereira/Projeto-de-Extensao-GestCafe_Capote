@@ -1,5 +1,7 @@
 package br.com.gestcafe.desktop;
 
+import java.util.Locale;
+
 import javafx.application.Application;
 
 /**
@@ -17,6 +19,8 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
+        // Idioma do sistema: calendário, nomes de meses e dias em português do Brasil.
+        Locale.setDefault(Locale.of("pt", "BR"));
         Application.launch(GestCafeApp.class, args);
     }
 }
