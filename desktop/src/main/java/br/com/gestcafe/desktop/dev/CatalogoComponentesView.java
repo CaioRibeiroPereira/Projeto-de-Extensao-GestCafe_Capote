@@ -8,6 +8,7 @@ import java.time.Month;
 import java.time.YearMonth;
 import java.util.List;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.geometry.Pos;
@@ -51,6 +52,8 @@ import br.com.gestcafe.desktop.ui.componentes.EstadoVazio;
 import br.com.gestcafe.desktop.ui.componentes.Fmt;
 import br.com.gestcafe.desktop.ui.componentes.GradeResponsiva;
 import br.com.gestcafe.desktop.ui.componentes.KpiCard;
+import br.com.gestcafe.desktop.ui.componentes.Modal;
+import br.com.gestcafe.desktop.ui.componentes.Toast;
 import br.com.gestcafe.desktop.ui.componentes.Responsivo;
 import br.com.gestcafe.desktop.ui.componentes.Select;
 import br.com.gestcafe.desktop.ui.componentes.Status;
@@ -85,6 +88,7 @@ public class CatalogoComponentesView {
                 secao("Tipografia", tipografia()),
                 secao("Cores", cores()),
                 secao("Botões", botoes()),
+                secao("Modal e Toast", modalEToast()),
                 secao("Indicadores (KpiCard + GradeResponsiva)", kpis()),
                 secao("Formulário (CampoFormulario, CampoComIcone, Select, Data, AreaTexto)", campos()),
                 secao("Selos (Badge + Status)", badges()),
@@ -106,6 +110,15 @@ public class CatalogoComponentesView {
             rolagem.requestFocus();
             rolagem.setVvalue(0);
         });
+        // Ferramenta de dev: -Dgestcafe.catalogo.demo=modal abre o modal e um aviso ao iniciar (para prints).
+        if ("modal".equals(System.getProperty("gestcafe.catalogo.demo"))) {
+            PauseTransition espera = new PauseTransition(javafx.util.Duration.millis(600));
+            espera.setOnFinished(e -> {
+                abrirModalExemplo();
+                Toast.sucesso("Terreno \"Talhão da Serra\" salvo com sucesso.");
+            });
+            espera.play();
+        }
         return rolagem;
     }
 
@@ -249,6 +262,69 @@ public class CatalogoComponentesView {
         grade.add(new HBox(24, lembrar, naoMarcado), 0, 4, 2, 1);
         grade.add(new HBox(12, validar, limpar), 0, 5, 2, 1);
         return grade;
+    }
+
+    private Node modalEToast() {
+        Button abrirModal = Botoes.primario("Abrir modal (Novo Terreno)", Feather.PLUS);
+        abrirModal.setOnAction(e -> abrirModalExemplo());
+
+        Button abrirLargo = Botoes.contorno("Abrir modal largo (Detalhes)", Feather.EYE);
+        abrirLargo.setOnAction(e -> {
+            GridPane info = gradeDuasColunas();
+            String[][] dados = {{"Área", Fmt.hectares(12.5)}, {"Variedade", "Catuaí Vermelho"},
+                    {"Produtividade", Fmt.sacas(32) + "/ha"}, {"Próxima colheita", Fmt.data(LocalDate.now().plusMonths(5))}};
+            for (int i = 0; i < dados.length; i++) {
+                VBox caixa = new VBox(4, rotulo(dados[i][0], "text-xs"), rotulo(dados[i][1], "text-sm", "fonte-semibold"));
+                caixa.getStyleClass().add("caixa");
+                info.add(caixa, i % 2, i / 2);
+            }
+            Button fechar = Botoes.secundario("Fechar");
+            Modal modal = Modal.abrirLargo("Talhão da Serra (exemplo)", "Detalhes do terreno.", info, fechar);
+            fechar.setOnAction(ev -> modal.fechar());
+        });
+
+        Button sucesso = Botoes.contorno("Toast de sucesso", Feather.CHECK_CIRCLE);
+        sucesso.setOnAction(e -> Toast.sucesso("Terreno salvo com sucesso."));
+        Button erro = Botoes.contorno("Toast de erro", Feather.X_CIRCLE);
+        erro.setOnAction(e -> Toast.erro("Não foi possível salvar. Verifique a conexão e tente novamente."));
+
+        return new VBox(12,
+                linha(abrirModal, abrirLargo, sucesso, erro),
+                rotulo("O modal fecha com ESC, no X ou clicando fora. No \"Salvar\", deixe o nome vazio para ver "
+                        + "a validação. O aviso some sozinho em 4 s (ou ao clicar).", "text-xs"));
+    }
+
+    /** Fluxo completo de cadastro (demonstração): validar → "Salvando…" → fechar → aviso. */
+    private void abrirModalExemplo() {
+        TextField campoNome = new TextField();
+        campoNome.setPromptText("Ex.: Talhão da Serra");
+        CampoFormulario nome = new CampoFormulario("Nome", campoNome);
+        Select<Status> selectStatus = new Select<>("Selecione o status", Status::rotulo);
+        selectStatus.setItens(List.of(Status.EM_PRODUCAO, Status.PRE_COLHEITA, Status.MANUTENCAO));
+        CampoFormulario status = new CampoFormulario("Status", selectStatus);
+        CampoFormulario colheita = new CampoFormulario("Próxima colheita", new Data());
+        VBox formulario = new VBox(16, nome, status, colheita);
+
+        Button cancelar = Botoes.secundario("Cancelar");
+        Button salvar = Botoes.primario("Salvar");
+        Modal modal = Modal.abrir("Novo Terreno (exemplo)", "Preencha os dados da área de plantio.",
+                formulario, cancelar, salvar);
+        cancelar.setOnAction(e -> modal.fechar());
+        salvar.setOnAction(e -> {
+            exigir(nome, campoNome.getText(), "Informe o nome do terreno.");
+            if (nome.temErro()) {
+                return;
+            }
+            Task<Void> tarefa = Tarefas.de(() -> {
+                Thread.sleep(1200); // simula a gravação no banco
+                return null;
+            });
+            tarefa.setOnSucceeded(ev -> {
+                modal.fechar();
+                Toast.sucesso("Terreno \"" + campoNome.getText().trim() + "\" salvo com sucesso.");
+            });
+            Botoes.executar(salvar, "Salvando…", tarefa);
+        });
     }
 
     private static void exigir(CampoFormulario campo, String valor, String mensagem) {

@@ -667,6 +667,75 @@
 .kpi-negativo { -fx-text-fill: -gc-red-600; }
 .kpi-negativo .ikonli-font-icon { -fx-icon-color: -gc-red-600; }
 
+/* ============================================================ Modal */
+
+.modal-fundo {
+    -fx-background-color: -gc-preto-50;
+}
+
+.modal-card {
+    -fx-background-color: -gc-branco;
+    -fx-background-radius: 12;
+    -fx-padding: 24;
+    -fx-effect: dropshadow(gaussian, -gc-sombra-forte, 32, 0, 0, 8);
+}
+
+.modal-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 18px;
+    -fx-text-fill: -gc-gray-900;
+}
+
+.modal-descricao {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-500;
+}
+
+.modal-rolagem,
+.modal-rolagem > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* Espaço para o anel de foco dos campos não ser cortado pela rolagem */
+.modal-conteudo {
+    -fx-padding: 3;
+}
+
+.modal-rodape {
+    -fx-padding: 8 0 0 0;
+}
+
+/* ============================================================ Toast */
+
+.toast {
+    -fx-background-color: -gc-gray-200, -gc-branco;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 14 16;
+    -fx-effect: dropshadow(gaussian, -gc-sombra-forte, 16, 0, 0, 4);
+    -fx-cursor: hand;
+}
+
+.toast-icone {
+    -fx-icon-size: 20;
+}
+
+.toast-sucesso .toast-icone {
+    -fx-icon-color: -gc-green-600;
+}
+
+.toast-erro .toast-icone {
+    -fx-icon-color: -gc-red-600;
+}
+
+.toast-texto {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-800;
+}
+
 /* ============================================================ Catálogo (somente perfil dev) */
 
 .catalogo-amostra-cor {

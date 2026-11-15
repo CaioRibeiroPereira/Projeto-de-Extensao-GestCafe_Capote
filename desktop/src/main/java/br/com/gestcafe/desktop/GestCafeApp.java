@@ -19,6 +19,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 
 import br.com.gestcafe.desktop.dev.CapturaTela;
 import br.com.gestcafe.desktop.dev.CatalogoComponentesView;
+import br.com.gestcafe.desktop.ui.componentes.Camadas;
 import br.com.gestcafe.desktop.ui.tema.Tema;
 
 /**
@@ -62,7 +63,9 @@ public class GestCafeApp extends Application {
 
         boolean dev = contexto.getEnvironment().matchesProfiles("dev");
         // Perfil dev: abre o Catálogo de Componentes (até o AppShell existir, na Parte 4).
-        Parent raiz = dev ? contexto.getBean(CatalogoComponentesView.class).criar() : carregarJanelaPrincipal();
+        Parent tela = dev ? contexto.getBean(CatalogoComponentesView.class).criar() : carregarJanelaPrincipal();
+        // Camadas: tela + modais + avisos (Modal e Toast aparecem por cima, na mesma janela).
+        Camadas raiz = new Camadas(tela);
 
         Scene cena = new Scene(raiz, LARGURA_MINIMA, ALTURA_MINIMA);
         Tema.aplicar(cena);
