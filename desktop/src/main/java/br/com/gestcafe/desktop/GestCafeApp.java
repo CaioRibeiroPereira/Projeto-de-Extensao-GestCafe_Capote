@@ -1,12 +1,8 @@
 package br.com.gestcafe.desktop;
 
-import java.io.IOException;
-import java.net.URL;
-
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
@@ -20,6 +16,9 @@ import org.springframework.context.ConfigurableApplicationContext;
 import br.com.gestcafe.desktop.dev.CapturaTela;
 import br.com.gestcafe.desktop.dev.CatalogoComponentesView;
 import br.com.gestcafe.desktop.ui.componentes.Camadas;
+import br.com.gestcafe.desktop.ui.shell.AppShell;
+import br.com.gestcafe.desktop.ui.shell.Navegador;
+import br.com.gestcafe.desktop.ui.shell.Rota;
 import br.com.gestcafe.desktop.ui.tema.Tema;
 
 /**
@@ -35,6 +34,8 @@ public class GestCafeApp extends Application {
     static final String TITULO = "GestCafé Capote";
     static final double LARGURA_MINIMA = 1100;
     static final double ALTURA_MINIMA = 700;
+    /** Ferramenta de dev: {@code -Dgestcafe.rota.inicial=CATALOGO} abre direto numa tela. */
+    static final String PROPRIEDADE_ROTA_INICIAL = "gestcafe.rota.inicial";
 
     private ConfigurableApplicationContext contexto;
     private Exception falhaAoIniciar;
@@ -55,17 +56,15 @@ public class GestCafeApp extends Application {
     }
 
     @Override
-    public void start(Stage janela) throws IOException {
+    public void start(Stage janela) {
         if (falhaAoIniciar != null) {
             mostrarErroDeInicializacao();
             return;
         }
 
-        boolean dev = contexto.getEnvironment().matchesProfiles("dev");
-        // Perfil dev: abre o Catálogo de Componentes (até o AppShell existir, na Parte 4).
-        Parent tela = dev ? contexto.getBean(CatalogoComponentesView.class).criar() : carregarJanelaPrincipal();
-        // Camadas: tela + modais + avisos (Modal e Toast aparecem por cima, na mesma janela).
-        Camadas raiz = new Camadas(tela);
+        // Menu lateral + área de conteúdo, dentro das camadas (modais e avisos por cima).
+        AppShell shell = new AppShell(contexto.getBean(Navegador.class));
+        Camadas raiz = new Camadas(shell);
 
         Scene cena = new Scene(raiz, LARGURA_MINIMA, ALTURA_MINIMA);
         Tema.aplicar(cena);
@@ -75,24 +74,32 @@ public class GestCafeApp extends Application {
         janela.setMinWidth(LARGURA_MINIMA);
         janela.setMinHeight(ALTURA_MINIMA);
         janela.setMaximized(true);
+        shell.iniciar(rotaInicial());
         janela.show();
 
-        if (dev) {
-            CapturaTela.agendarSeSolicitado(raiz.lookup("#" + CatalogoComponentesView.ID_CONTEUDO));
+        if (contexto.getEnvironment().matchesProfiles("dev")) {
+            Node catalogo = raiz.lookup("#" + CatalogoComponentesView.ID_CONTEUDO);
+            CapturaTela.agendarSeSolicitado(catalogo != null ? catalogo : raiz);
         }
-    }
-
-    private Parent carregarJanelaPrincipal() throws IOException {
-        FXMLLoader loader = new FXMLLoader(recurso("/fxml/janela-principal.fxml"));
-        // Os controllers das telas passam a ser beans do Spring (recebem Services por injeção).
-        loader.setControllerFactory(contexto::getBean);
-        return loader.load();
     }
 
     @Override
     public void stop() {
         if (contexto != null) {
             contexto.close();
+        }
+    }
+
+    private static Rota rotaInicial() {
+        String nome = System.getProperty(PROPRIEDADE_ROTA_INICIAL);
+        if (nome == null || nome.isBlank()) {
+            return Rota.DASHBOARD;
+        }
+        try {
+            return Rota.valueOf(nome.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            log.warn("Rota inicial desconhecida: {}. Abrindo o Dashboard.", nome);
+            return Rota.DASHBOARD;
         }
     }
 
@@ -109,13 +116,5 @@ public class GestCafeApp extends Application {
                 Os detalhes técnicos foram gravados no arquivo de log.""");
         alerta.showAndWait();
         Platform.exit();
-    }
-
-    private static URL recurso(String caminho) {
-        URL url = GestCafeApp.class.getResource(caminho);
-        if (url == null) {
-            throw new IllegalStateException("Recurso não encontrado: " + caminho);
-        }
-        return url;
     }
 }

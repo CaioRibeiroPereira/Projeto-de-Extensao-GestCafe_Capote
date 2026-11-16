@@ -35,7 +35,8 @@ public final class Tema {
     static final List<String> FOLHAS_DE_ESTILO = List.of(
             "/css/tokens.css",
             "/css/components.css",
-            "/css/charts.css");
+            "/css/charts.css",
+            "/css/layout.css");
 
     /** Classe aplicada na raiz quando a Inter não pôde ser carregada (cai para Segoe UI). */
     static final String CLASSE_SEM_INTER = "sem-inter";

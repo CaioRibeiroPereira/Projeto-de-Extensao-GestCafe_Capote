@@ -1,0 +1,165 @@
+/*
+ * GestCafé Capote — LAYOUTS (AppShell com menu lateral e GuestLayout do login)
+ * Cores: SOMENTE tokens de tokens.css.
+ */
+
+/* ============================================================ AppShell */
+
+.app-shell {
+    -fx-background-color: -gc-bege;
+}
+
+/* ============================================================ Menu lateral */
+
+.sidebar {
+    -fx-background-color: -gc-sidebar;
+    -fx-min-width: 260;
+    -fx-pref-width: 260;
+    -fx-max-width: 260;
+    -fx-padding: 20 12 16 12;
+    -fx-spacing: 24;
+}
+
+.sidebar-logo {
+    -fx-padding: 0 8;
+}
+
+.sidebar-logo-quadrado {
+    -fx-background-color: -gc-verde;
+    -fx-background-radius: 10;
+    -fx-min-width: 40;
+    -fx-pref-width: 40;
+    -fx-max-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-max-height: 40;
+}
+
+.sidebar-logo-quadrado .ikonli-font-icon {
+    -fx-icon-size: 20;
+    -fx-icon-color: -gc-branco;
+}
+
+.sidebar-titulo {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gc-branco;
+}
+
+.sidebar-subtitulo {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-verde-claro;
+}
+
+.sidebar-secao {
+    -fx-font-size: 11px;
+    -fx-text-fill: -gc-branco-40;
+    -fx-padding: 0 12 4 12;
+}
+
+/* Itens: inativo branco 70%, hover fundo branco 10%, ativo vinho */
+.sidebar-item,
+.sidebar-item:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12;
+    -fx-graphic-text-gap: 12;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-branco-70;
+    -fx-cursor: hand;
+}
+
+.sidebar-item .ikonli-font-icon {
+    -fx-icon-size: 16;
+    -fx-icon-color: -gc-branco-70;
+}
+
+.sidebar-item:hover,
+.sidebar-item:hover:focused {
+    -fx-background-color: -gc-branco-10;
+    -fx-text-fill: -gc-branco;
+}
+
+.sidebar-item:hover .ikonli-font-icon {
+    -fx-icon-color: -gc-branco;
+}
+
+.sidebar-item:selected,
+.sidebar-item:selected:focused,
+.sidebar-item:selected:hover,
+.sidebar-item:selected:hover:focused {
+    -fx-background-color: -gc-vinho;
+    -fx-text-fill: -gc-branco;
+}
+
+.sidebar-item:selected .ikonli-font-icon {
+    -fx-icon-color: -gc-branco;
+}
+
+.sidebar-item:focus-visible {
+    -fx-border-color: -gc-branco-40;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+}
+
+.sidebar-item:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Rodapé separado por uma linha branca 10% */
+.sidebar-rodape {
+    -fx-border-color: -gc-branco-10 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 0 0 0;
+}
+
+/* ============================================================ GuestLayout (login) */
+
+.guest {
+    -fx-background-color: -gc-vinho;
+}
+
+.guest-circulo {
+    -fx-fill: -gc-branco-5;
+}
+
+.guest-logo {
+    -fx-background-color: -gc-sidebar;
+    -fx-background-radius: 16;
+    -fx-min-width: 64;
+    -fx-pref-width: 64;
+    -fx-max-width: 64;
+    -fx-min-height: 64;
+    -fx-pref-height: 64;
+    -fx-max-height: 64;
+}
+
+.guest-logo .ikonli-font-icon {
+    -fx-icon-size: 30;
+    -fx-icon-color: -gc-verde-claro;
+}
+
+.guest-titulo {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gc-branco;
+}
+
+.guest-subtitulo {
+    -fx-font-size: 15px;
+    -fx-text-fill: -gc-branco-70;
+}
+
+.guest-card {
+    -fx-background-color: -gc-branco;
+    -fx-background-radius: 16;
+    -fx-padding: 32;
+    -fx-effect: dropshadow(gaussian, -gc-sombra-forte, 40, 0, 0, 12);
+}
+
+.guest-rodape {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-branco-40;
+}

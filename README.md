@@ -55,7 +55,8 @@ docker compose up -d --wait
 .\mvnw.cmd -pl desktop javafx:run
 ```
 
-A janela abre maximizada e mostra **"Conectado ao banco "gestcafe" (PostgreSQL 16.x)"**.
+A janela abre maximizada no **Dashboard**, com o menu lateral à esquerda. As telas ainda
+não construídas mostram o aviso "em construção".
 
 ## Dia a dia
 
@@ -82,7 +83,9 @@ A janela abre maximizada e mostra **"Conectado ao banco "gestcafe" (PostgreSQL 1
 - Fonte Inter embutida (`resources/fonts`, licença OFL). No Windows, pesos 500/600 são
   famílias separadas: use `-fx-font-family: "Inter SemiBold"` (ou a classe
   `.fonte-semibold`), nunca `-fx-font-weight: 600`.
-- No perfil `dev`, o app abre o **Catálogo de Componentes** para validar o visual.
+- No perfil `dev`, o menu lateral ganha o item **Catálogo** (seção Desenvolvimento), com
+  todos os componentes e a prévia do layout de login.
+- Para abrir direto numa tela: `-Dgestcafe.rota.inicial=CATALOGO` (ou TERRENOS, SAFRAS…).
 
 ### Capturar o catálogo como imagem
 
@@ -90,7 +93,7 @@ A janela abre maximizada e mostra **"Conectado ao banco "gestcafe" (PostgreSQL 1
 .\mvnw.cmd -o -q install -DskipTests
 .\mvnw.cmd -o -q -pl desktop dependency:build-classpath "-Dmdep.outputFile=cp.txt"
 $cp = "desktop\target\classes;" + (Get-Content desktop\cp.txt -Raw)
-java "-Dgestcafe.captura=$PWD\catalogo.png" "-Dgestcafe.captura.sair=true" -cp $cp br.com.gestcafe.desktop.Launcher
+java "-Dgestcafe.rota.inicial=CATALOGO" "-Dgestcafe.captura=$PWD\catalogo.png" "-Dgestcafe.captura.sair=true" -cp $cp br.com.gestcafe.desktop.Launcher
 ```
 
 ## Perfis do Spring

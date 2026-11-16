@@ -39,6 +39,17 @@ public class Camadas extends StackPane {
         atual = this;
     }
 
+    /** O que está na camada de baixo (o AppShell ou o layout de login). */
+    public Node getConteudo() {
+        return getChildren().getFirst();
+    }
+
+    /** Troca a camada de baixo (ex.: do login para o sistema). Modais abertos são fechados. */
+    public void setConteudo(Node conteudo) {
+        modais.getChildren().clear();
+        getChildren().set(0, conteudo);
+    }
+
     /** As camadas da janela aberta, ou {@code null} se ainda não existir. */
     public static Camadas atual() {
         return atual;
