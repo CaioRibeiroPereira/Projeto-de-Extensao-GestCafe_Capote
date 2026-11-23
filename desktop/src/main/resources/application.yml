@@ -12,9 +12,11 @@ spring:
     hikari:
       connection-timeout: 5000   # 5 s: se o banco não responder, avisa logo
       maximum-pool-size: 5
+  flyway:
+    locations: classpath:db/migration   # scripts do módulo gestcafe-db
   jpa:
     hibernate:
-      ddl-auto: none             # quem cria as tabelas é o Flyway (Parte 5), nunca o Hibernate
+      ddl-auto: validate         # quem cria as tabelas é o Flyway; o Hibernate só confere se batem
     open-in-view: false
 
 logging:

@@ -24,6 +24,7 @@
     <description>Sistema de gestão cafeeira da Fazenda Capote (desktop, 100% local)</description>
 
     <modules>
+        <module>db</module>
         <module>core</module>
         <module>desktop</module>
     </modules>
@@ -46,6 +47,11 @@
             <dependency>
                 <groupId>br.com.gestcafe</groupId>
                 <artifactId>gestcafe-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.com.gestcafe</groupId>
+                <artifactId>gestcafe-db</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
