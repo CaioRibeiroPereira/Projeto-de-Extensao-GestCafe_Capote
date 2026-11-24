@@ -2,7 +2,6 @@ package br.com.gestcafe.desktop;
 
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
@@ -14,10 +13,8 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import br.com.gestcafe.desktop.dev.CapturaTela;
-import br.com.gestcafe.desktop.dev.CatalogoComponentesView;
+import br.com.gestcafe.desktop.ui.acesso.FluxoAcesso;
 import br.com.gestcafe.desktop.ui.componentes.Camadas;
-import br.com.gestcafe.desktop.ui.shell.AppShell;
-import br.com.gestcafe.desktop.ui.shell.Navegador;
 import br.com.gestcafe.desktop.ui.shell.Rota;
 import br.com.gestcafe.desktop.ui.tema.Tema;
 
@@ -62,9 +59,9 @@ public class GestCafeApp extends Application {
             return;
         }
 
-        // Menu lateral + área de conteúdo, dentro das camadas (modais e avisos por cima).
-        AppShell shell = new AppShell(contexto.getBean(Navegador.class));
-        Camadas raiz = new Camadas(shell);
+        // Camadas: conteúdo + modais + avisos. O conteúdo começa em "Carregando…" e o
+        // FluxoAcesso troca para Primeiro acesso, Login ou o sistema (menu + telas).
+        Camadas raiz = new Camadas(FluxoAcesso.telaCarregando());
 
         Scene cena = new Scene(raiz, LARGURA_MINIMA, ALTURA_MINIMA);
         Tema.aplicar(cena);
@@ -74,12 +71,11 @@ public class GestCafeApp extends Application {
         janela.setMinWidth(LARGURA_MINIMA);
         janela.setMinHeight(ALTURA_MINIMA);
         janela.setMaximized(true);
-        shell.iniciar(rotaInicial());
         janela.show();
+        contexto.getBean(FluxoAcesso.class).iniciar(raiz, rotaInicial());
 
         if (contexto.getEnvironment().matchesProfiles("dev")) {
-            Node catalogo = raiz.lookup("#" + CatalogoComponentesView.ID_CONTEUDO);
-            CapturaTela.agendarSeSolicitado(catalogo != null ? catalogo : raiz);
+            CapturaTela.agendarSeSolicitado(raiz);
         }
     }
 

@@ -55,8 +55,12 @@ docker compose up -d --wait
 .\mvnw.cmd -pl desktop javafx:run
 ```
 
-A janela abre maximizada no **Dashboard**, com o menu lateral à esquerda. As telas ainda
-não construídas mostram o aviso "em construção".
+Na primeira vez (banco vazio) aparece o **Primeiro acesso**: crie o usuário administrador
+e **anote o código de recuperação de senha** mostrado em seguida. Nas próximas vezes
+aparece o **Login**. Depois de entrar, o sistema abre no Dashboard, com o menu lateral.
+
+As tabelas do banco são criadas automaticamente pelo Flyway ao abrir o app
+(scripts em `db/src/main/resources/db/migration`).
 
 ## Dia a dia
 
@@ -64,7 +68,7 @@ não construídas mostram o aviso "em construção".
 |---|---|
 | Ligar o banco | `docker compose up -d --wait` |
 | Ver se está tudo de pé | `docker compose ps` (procure `healthy`) |
-| Rodar os testes | `.\mvnw.cmd test` |
+| Rodar os testes | `.\mvnw.cmd test` (o Docker precisa estar aberto: os testes de integração criam um PostgreSQL descartável) |
 | Abrir o app | `.\mvnw.cmd install -DskipTests` e depois `.\mvnw.cmd -pl desktop javafx:run` |
 | Abrir pelo VS Code | aba *Run and Debug* → **Desktop (dev)** (F5 já roda com debug) |
 | Ver o banco no navegador | <http://localhost:5050> → servidor "GestCafé - banco local (dev)" (senha: a do `.env`) |
@@ -84,7 +88,7 @@ não construídas mostram o aviso "em construção".
   famílias separadas: use `-fx-font-family: "Inter SemiBold"` (ou a classe
   `.fonte-semibold`), nunca `-fx-font-weight: 600`.
 - No perfil `dev`, o menu lateral ganha o item **Catálogo** (seção Desenvolvimento), com
-  todos os componentes e a prévia do layout de login.
+  todos os componentes.
 - Para abrir direto numa tela: `-Dgestcafe.rota.inicial=CATALOGO` (ou TERRENOS, SAFRAS…).
 
 ### Capturar o catálogo como imagem

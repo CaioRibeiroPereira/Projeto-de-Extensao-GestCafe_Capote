@@ -1,6 +1,8 @@
 package br.com.gestcafe.desktop.ui.shell;
 
 import javafx.application.Platform;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
@@ -9,6 +11,7 @@ import javafx.scene.layout.StackPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import br.com.gestcafe.core.usuario.UsuarioResumo;
 import br.com.gestcafe.desktop.ui.componentes.Toast;
 
 /**
@@ -25,10 +28,11 @@ public class AppShell extends BorderPane {
     private final Sidebar sidebar;
     private final StackPane corpo = new StackPane();
     private final ScrollPane rolagem = new ScrollPane(corpo);
+    private final ChangeListener<Rota> aoTrocarDeTela = (obs, antes, depois) -> mostrar(depois);
 
-    public AppShell(Navegador navegador) {
+    public AppShell(Navegador navegador, ReadOnlyObjectProperty<UsuarioResumo> usuario, Runnable aoSair) {
         this.navegador = navegador;
-        this.sidebar = new Sidebar(navegador);
+        this.sidebar = new Sidebar(navegador, usuario, aoSair);
         getStyleClass().add("app-shell");
 
         corpo.getStyleClass().add("area-conteudo-corpo");
@@ -38,16 +42,23 @@ public class AppShell extends BorderPane {
         setLeft(sidebar);
         setCenter(rolagem);
 
-        navegador.rotaAtualProperty().addListener((obs, antes, depois) -> mostrar(depois));
-        if (navegador.getRotaAtual() != null) {
-            mostrar(navegador.getRotaAtual());
-        }
+        navegador.rotaAtualProperty().addListener(aoTrocarDeTela);
     }
 
     /** Abre a tela inicial e deixa o foco no menu (assim a página não abre rolada). */
     public void iniciar(Rota rotaInicial) {
-        navegador.ir(rotaInicial);
+        if (rotaInicial == navegador.getRotaAtual()) {
+            mostrar(rotaInicial); // mesma rota da sessão anterior: o navegador não avisaria a troca
+        } else {
+            navegador.ir(rotaInicial);
+        }
         Platform.runLater(sidebar::focarItemAtivo);
+    }
+
+    /** Para de observar o navegador (chamado ao sair do sistema). */
+    public void descartar() {
+        navegador.rotaAtualProperty().removeListener(aoTrocarDeTela);
+        sidebar.descartar();
     }
 
     private void mostrar(Rota rota) {

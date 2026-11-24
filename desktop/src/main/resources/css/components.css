@@ -736,6 +736,58 @@
     -fx-text-fill: -gc-gray-800;
 }
 
+/* ============================================================ Itens de lista */
+
+.lista-item {
+    -fx-background-color: -gc-gray-50;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16;
+}
+
+/* Exclusão em dois cliques: o 2º estado usa .btn-destructive */
+.botao-excluir {
+    -fx-text-fill: -gc-red-600;
+}
+.botao-excluir .ikonli-font-icon {
+    -fx-icon-color: -gc-red-600;
+}
+.botao-excluir.btn-destructive {
+    -fx-text-fill: -gc-branco;
+}
+.botao-excluir.btn-destructive .ikonli-font-icon {
+    -fx-icon-color: -gc-branco;
+}
+
+/* ============================================================ Código de recuperação */
+
+.caixa-codigo {
+    -fx-background-color: -gc-bege-forte;
+    -fx-background-radius: 8;
+    -fx-padding: 16;
+}
+
+.caixa-codigo-icone {
+    -fx-icon-size: 16;
+    -fx-icon-color: -gc-vinho;
+}
+
+.caixa-codigo-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-800;
+}
+
+.caixa-codigo-valor {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 26px;
+    -fx-text-fill: -gc-vinho;
+}
+
+.caixa-codigo-aviso {
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-gray-600;
+}
+
 /* ============================================================ Catálogo (somente perfil dev) */
 
 .catalogo-amostra-cor {

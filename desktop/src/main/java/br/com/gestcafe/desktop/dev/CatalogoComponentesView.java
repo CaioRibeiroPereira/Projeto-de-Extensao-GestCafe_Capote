@@ -57,9 +57,7 @@ import br.com.gestcafe.desktop.ui.componentes.Responsivo;
 import br.com.gestcafe.desktop.ui.componentes.Select;
 import br.com.gestcafe.desktop.ui.componentes.Status;
 import br.com.gestcafe.desktop.ui.componentes.Tarefas;
-import br.com.gestcafe.desktop.ui.componentes.Camadas;
 import br.com.gestcafe.desktop.ui.shell.FabricaTela;
-import br.com.gestcafe.desktop.ui.shell.GuestLayout;
 import br.com.gestcafe.desktop.ui.shell.Rota;
 
 /**
@@ -94,7 +92,6 @@ public class CatalogoComponentesView implements FabricaTela {
     public Node criar() {
         VBox conteudo = new VBox(24,
                 cabecalho(),
-                secao("Layout de login (GuestLayout)", layoutLogin()),
                 secao("Tipografia", tipografia()),
                 secao("Cores", cores()),
                 secao("Botões", botoes()),
@@ -111,20 +108,14 @@ public class CatalogoComponentesView implements FabricaTela {
                 secao("Ícones (Feather)", icones()));
         conteudo.setId(ID_CONTEUDO);
 
-        // Ferramentas de dev para prints (uma vez por execução):
+        // Ferramenta de dev para prints (uma vez por execução):
         //   -Dgestcafe.catalogo.demo=modal  abre o modal e um aviso
-        //   -Dgestcafe.catalogo.demo=login  mostra o layout de login
-        String demo = System.getProperty("gestcafe.catalogo.demo");
-        if (demo != null && !demoExecutada) {
+        if ("modal".equals(System.getProperty("gestcafe.catalogo.demo")) && !demoExecutada) {
             demoExecutada = true;
             PauseTransition espera = new PauseTransition(javafx.util.Duration.millis(600));
             espera.setOnFinished(e -> {
-                if ("modal".equals(demo)) {
-                    abrirModalExemplo();
-                    Toast.sucesso("Terreno \"Talhão da Serra\" salvo com sucesso.");
-                } else if ("login".equals(demo)) {
-                    mostrarLayoutLogin();
-                }
+                abrirModalExemplo();
+                Toast.sucesso("Terreno \"Talhão da Serra\" salvo com sucesso.");
             });
             espera.play();
         }
@@ -132,35 +123,6 @@ public class CatalogoComponentesView implements FabricaTela {
     }
 
     // ------------------------------------------------------------------ Seções
-
-    private Node layoutLogin() {
-        Button ver = Botoes.primario("Ver layout de login", Feather.LOG_IN);
-        ver.setOnAction(e -> mostrarLayoutLogin());
-        return new VBox(12, ver, rotulo("Prévia só do visual (fundo vinho, círculos e card). "
-                + "O login de verdade, com usuário e senha conferidos no banco, vem na próxima etapa.", "text-xs"));
-    }
-
-    /** Troca a tela inteira pelo GuestLayout com um formulário de exemplo; "Voltar" restaura. */
-    private void mostrarLayoutLogin() {
-        Camadas camadas = Camadas.atual();
-        Node anterior = camadas.getConteudo();
-
-        Label boasVindas = rotulo("Bem-vindo de volta", "section-title");
-        Label apoio = rotulo("Entre com seu e-mail e senha para acessar o sistema.", "page-subtitle");
-        apoio.setWrapText(true);
-        CampoFormulario email = new CampoFormulario("E-mail", CampoComIcone.texto(Feather.MAIL, "seu@email.com"));
-        CampoFormulario senha = new CampoFormulario("Senha", CampoComIcone.senha(Feather.LOCK, "Sua senha"));
-        CheckBox lembrar = new CheckBox("Lembrar acesso");
-        Button entrar = Botoes.criar(Botoes.Variante.PRIMARIO, Botoes.Tamanho.GRANDE, "Entrar no Sistema (prévia)", null);
-        entrar.setMaxWidth(Double.MAX_VALUE);
-        entrar.setDisable(true);
-        Button voltar = Botoes.link("← Voltar ao catálogo");
-        voltar.setOnAction(ev -> camadas.setConteudo(anterior));
-
-        VBox formulario = new VBox(16, new VBox(4, boasVindas, apoio), email, senha, lembrar, entrar, voltar);
-        formulario.setAlignment(Pos.CENTER_LEFT);
-        camadas.setConteudo(new GuestLayout(formulario));
-    }
 
     private Node cabecalho() {
         CabecalhoPagina cabecalho = new CabecalhoPagina("Catálogo de Componentes",

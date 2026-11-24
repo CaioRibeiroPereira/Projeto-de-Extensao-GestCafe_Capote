@@ -16,8 +16,34 @@
     -fx-min-width: 260;
     -fx-pref-width: 260;
     -fx-max-width: 260;
-    -fx-padding: 20 12 16 12;
-    -fx-spacing: 24;
+    -fx-padding: 20 12 12 12;
+    -fx-spacing: 16;
+}
+
+/* Lista de telas rolável (só aparece a barra se a janela for baixa) */
+.sidebar-rolagem,
+.sidebar-rolagem > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.sidebar-rolagem .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 6;
+    -fx-padding: 0;
+}
+
+.sidebar-rolagem .scroll-bar:vertical .thumb {
+    -fx-background-color: -gc-branco-10;
+    -fx-background-radius: 3;
+}
+
+.sidebar-rolagem .scroll-bar .increment-button,
+.sidebar-rolagem .scroll-bar .decrement-button,
+.sidebar-rolagem .scroll-bar .increment-arrow,
+.sidebar-rolagem .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
 }
 
 .sidebar-logo {
@@ -63,7 +89,7 @@
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-background-radius: 8;
-    -fx-padding: 10 12;
+    -fx-padding: 8 12;
     -fx-graphic-text-gap: 12;
     -fx-font-family: "Inter Medium";
     -fx-font-size: 14px;
@@ -108,11 +134,31 @@
     -fx-opacity: 0.45;
 }
 
+/* Usuário logado, acima do Sair */
+.sidebar-usuario {
+    -fx-padding: 8 12;
+}
+
+.sidebar-usuario .avatar {
+    -fx-background-color: -gc-verde;
+}
+
+.sidebar-usuario-nome {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-branco;
+}
+
+.sidebar-usuario-papel {
+    -fx-font-size: 11px;
+    -fx-text-fill: -gc-branco-40;
+}
+
 /* Rodapé separado por uma linha branca 10% */
 .sidebar-rodape {
     -fx-border-color: -gc-branco-10 transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
-    -fx-padding: 12 0 0 0;
+    -fx-padding: 8 0 0 0;
 }
 
 /* ============================================================ GuestLayout (login) */

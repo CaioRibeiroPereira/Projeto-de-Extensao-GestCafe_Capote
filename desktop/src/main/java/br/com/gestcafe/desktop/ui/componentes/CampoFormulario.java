@@ -1,5 +1,8 @@
 package br.com.gestcafe.desktop.ui.componentes;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -45,6 +48,28 @@ public class CampoFormulario extends VBox {
             controle.getStyleClass().add("campo");
         }
         getChildren().addAll(this.rotulo, controle, mensagemErro, ajuda);
+    }
+
+    /**
+     * Mostra os erros vindos do Service (mapa campo → mensagem) embaixo de cada campo
+     * e limpa os campos que não têm erro. Devolve os erros que não tinham campo na tela.
+     */
+    public static Map<String, String> mostrarErros(Map<String, CampoFormulario> campos, Map<String, String> erros) {
+        campos.values().forEach(CampoFormulario::limparErro);
+        Map<String, String> semCampo = new LinkedHashMap<>();
+        erros.forEach((nome, mensagem) -> {
+            CampoFormulario campo = campos.get(nome);
+            if (campo != null) {
+                campo.setErro(mensagem);
+            } else {
+                semCampo.put(nome, mensagem);
+            }
+        });
+        campos.entrySet().stream()
+                .filter(e -> erros.containsKey(e.getKey()))
+                .findFirst()
+                .ifPresent(e -> e.getValue().getControle().requestFocus());
+        return semCampo;
     }
 
     /** Mostra a mensagem de erro e pinta a borda do campo de vermelho. */
