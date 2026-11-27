@@ -4,6 +4,7 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 
 import br.com.gestcafe.core.estoque.NivelEstoque;
+import br.com.gestcafe.core.terreno.StatusTerreno;
 
 /**
  * Status exibíveis num {@link Badge}: cada um carrega o rótulo (texto para a usuária)
@@ -61,6 +62,15 @@ public enum Status {
     /** Ícone opcional (só o selo "Você" tem). */
     public Ikon icone() {
         return icone;
+    }
+
+    /** Converte o status do terreno (core) no selo correspondente. */
+    public static Status de(StatusTerreno status) {
+        return switch (status) {
+            case EM_PRODUCAO -> EM_PRODUCAO;
+            case PRE_COLHEITA -> PRE_COLHEITA;
+            case MANUTENCAO -> MANUTENCAO;
+        };
     }
 
     /** Converte o nível de estoque (regra do core) no selo correspondente. */

@@ -8,6 +8,9 @@ target/
 # Documentação local (relatórios e prints não vão para o repositório)
 docs/
 
+# Prints das telas para o diário de bordo (ficam só no computador)
+prints/
+
 # Arquivos temporários de dev (classpath e capturas do catálogo)
 cp.txt
 catalogo*.png
