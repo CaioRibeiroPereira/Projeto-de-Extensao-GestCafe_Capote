@@ -469,6 +469,7 @@
 .badge-manutencao    { -fx-background-color: -gc-orange-100; -fx-text-fill: -gc-orange-800; }
 
 /* Colheitas / safras */
+.badge-planejada     { -fx-background-color: -gc-purple-100; -fx-text-fill: -gc-purple-800; }
 .badge-em-andamento  { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
 .badge-finalizando   { -fx-background-color: -gc-amber-100;  -fx-text-fill: -gc-amber-800; }
 .badge-concluida {
@@ -781,6 +782,36 @@
 .info-valor.produtividade-alta  { -fx-text-fill: -gc-green-700; }
 .info-valor.produtividade-media { -fx-text-fill: -gc-amber-700; }
 .info-valor.produtividade-baixa { -fx-text-fill: -gc-red-600; }
+
+/* ============================================================ Tabela simples (Tabela.java) */
+
+.tabela-linha {
+    -fx-border-color: transparent transparent -gc-gray-100 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 10 8;
+    -fx-min-height: 52;
+}
+
+.tabela-linha:hover {
+    -fx-background-color: -gc-gray-50;
+}
+
+.tabela-titulo-linha {
+    -fx-border-color: transparent transparent -gc-gray-200 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 8 10 8;
+}
+
+.tabela-celula {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-700;
+}
+
+.tabela-celula-destaque {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-900;
+}
 
 /* ============================================================ Card de terreno */
 

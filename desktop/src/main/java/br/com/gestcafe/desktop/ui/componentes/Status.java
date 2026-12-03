@@ -4,6 +4,7 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 
 import br.com.gestcafe.core.estoque.NivelEstoque;
+import br.com.gestcafe.core.safra.StatusSafra;
 import br.com.gestcafe.core.terreno.StatusTerreno;
 
 /**
@@ -15,7 +16,8 @@ public enum Status {
     EM_PRODUCAO("Em Produção", "badge-em-producao"),
     PRE_COLHEITA("Pré-colheita", "badge-pre-colheita"),
     MANUTENCAO("Manutenção", "badge-manutencao"),
-    // Colheitas
+    // Safras e colheitas
+    PLANEJADA("Planejada", "badge-planejada"),
     EM_ANDAMENTO("Em Andamento", "badge-em-andamento"),
     FINALIZANDO("Finalizando", "badge-finalizando"),
     CONCLUIDA("Concluída", "badge-concluida"),
@@ -70,6 +72,15 @@ public enum Status {
             case EM_PRODUCAO -> EM_PRODUCAO;
             case PRE_COLHEITA -> PRE_COLHEITA;
             case MANUTENCAO -> MANUTENCAO;
+        };
+    }
+
+    /** Converte o status da safra (calculado no core) no selo correspondente. */
+    public static Status de(StatusSafra status) {
+        return switch (status) {
+            case PLANEJADA -> PLANEJADA;
+            case EM_ANDAMENTO -> EM_ANDAMENTO;
+            case CONCLUIDA -> CONCLUIDA;
         };
     }
 

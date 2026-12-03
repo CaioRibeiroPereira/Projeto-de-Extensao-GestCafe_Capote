@@ -32,6 +32,21 @@ public final class LeituraNumero {
         return new BigDecimal(limpo);
     }
 
+    /**
+     * Número inteiro (ano, sacas): aqui o ponto é sempre separador de milhar,
+     * então {@code "1.200"} → 1200. Vazio → {@code null}; com vírgula ou letras → erro.
+     */
+    public static Integer inteiro(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        String limpo = texto.trim().replace(" ", "").replace(".", "");
+        if (!limpo.matches("-?\\d{1,9}")) {
+            throw new NumberFormatException("Inteiro inválido: " + texto);
+        }
+        return Integer.valueOf(limpo);
+    }
+
     /** Texto para preencher o campo na edição ({@code 12.50 → "12,5"}); {@code null} vira vazio. */
     public static String paraCampo(BigDecimal valor) {
         if (valor == null) {

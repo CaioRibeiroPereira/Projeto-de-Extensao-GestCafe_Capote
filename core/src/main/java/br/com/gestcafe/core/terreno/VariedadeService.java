@@ -13,10 +13,11 @@ import br.com.gestcafe.core.auditoria.AcaoAuditoria;
 import br.com.gestcafe.core.auditoria.AuditoriaService;
 import br.com.gestcafe.core.comum.RegraNegocioException;
 import br.com.gestcafe.core.comum.Validacao;
+import br.com.gestcafe.core.safra.SafraRepository;
 
 /**
  * Cadastro simples de variedades de café: listar, adicionar e excluir.
- * Não deixa excluir uma variedade que ainda está plantada em algum terreno.
+ * Não deixa excluir uma variedade que ainda está plantada em algum terreno ou ligada a uma safra.
  */
 @Service
 @Transactional
@@ -28,11 +29,14 @@ public class VariedadeService {
 
     private final VariedadeRepository repositorio;
     private final TerrenoRepository terrenos;
+    private final SafraRepository safras;
     private final AuditoriaService auditoria;
 
-    public VariedadeService(VariedadeRepository repositorio, TerrenoRepository terrenos, AuditoriaService auditoria) {
+    public VariedadeService(VariedadeRepository repositorio, TerrenoRepository terrenos, SafraRepository safras,
+            AuditoriaService auditoria) {
         this.repositorio = repositorio;
         this.terrenos = terrenos;
+        this.safras = safras;
         this.auditoria = auditoria;
     }
 
@@ -68,6 +72,12 @@ public class VariedadeService {
             throw new RegraNegocioException("A variedade " + variedade.getNome() + " está plantada em "
                     + (emUso == 1 ? "1 terreno" : emUso + " terrenos")
                     + ". Troque a variedade desses terrenos antes de excluir.");
+        }
+        long emSafras = safras.countByVariedadeIdAndExcluidoFalse(id);
+        if (emSafras > 0) {
+            throw new RegraNegocioException("A variedade " + variedade.getNome() + " está ligada a "
+                    + (emSafras == 1 ? "1 safra" : emSafras + " safras")
+                    + ". Troque a variedade dessas safras antes de excluir.");
         }
         variedade.excluir();
         auditoria.registrar(AcaoAuditoria.EXCLUIU, ENTIDADE, id, "Excluiu a variedade " + variedade.getNome());

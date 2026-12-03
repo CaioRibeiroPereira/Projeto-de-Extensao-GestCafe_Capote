@@ -35,6 +35,15 @@ class LeituraNumeroTest {
     }
 
     @Test
+    void inteiroUsaPontoComoMilhar() {
+        assertThat(LeituraNumero.inteiro("1.200")).isEqualTo(1200);
+        assertThat(LeituraNumero.inteiro(" 2026 ")).isEqualTo(2026);
+        assertThat(LeituraNumero.inteiro("")).isNull();
+        assertThatThrownBy(() -> LeituraNumero.inteiro("12,5")).isInstanceOf(NumberFormatException.class);
+        assertThatThrownBy(() -> LeituraNumero.inteiro("mil")).isInstanceOf(NumberFormatException.class);
+    }
+
+    @Test
     void preencheOCampoNaEdicao() {
         assertThat(LeituraNumero.paraCampo(new BigDecimal("12.50"))).isEqualTo("12,5");
         assertThat(LeituraNumero.paraCampo(new BigDecimal("1234.00"))).isEqualTo("1234");
