@@ -4,6 +4,8 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 
 import br.com.gestcafe.core.estoque.NivelEstoque;
+import br.com.gestcafe.core.producao.EtapaProducao;
+import br.com.gestcafe.core.producao.StatusColheita;
 import br.com.gestcafe.core.safra.StatusSafra;
 import br.com.gestcafe.core.terreno.StatusTerreno;
 
@@ -21,6 +23,11 @@ public enum Status {
     EM_ANDAMENTO("Em Andamento", "badge-em-andamento"),
     FINALIZANDO("Finalizando", "badge-finalizando"),
     CONCLUIDA("Concluída", "badge-concluida"),
+    // Etapas da produção
+    COLHIDO("Colhido", "badge-colhido"),
+    SECAGEM("Secagem", "badge-secagem"),
+    BENEFICIAMENTO("Beneficiamento", "badge-beneficiamento"),
+    ARMAZENADO("Armazenado", "badge-armazenado"),
     // Funcionários
     ATIVO("Ativo", "badge-ativo"),
     FERIAS("Férias", "badge-ferias"),
@@ -81,6 +88,25 @@ public enum Status {
             case PLANEJADA -> PLANEJADA;
             case EM_ANDAMENTO -> EM_ANDAMENTO;
             case CONCLUIDA -> CONCLUIDA;
+        };
+    }
+
+    /** Converte o status da colheita no selo correspondente. */
+    public static Status de(StatusColheita status) {
+        return switch (status) {
+            case EM_ANDAMENTO -> EM_ANDAMENTO;
+            case FINALIZANDO -> FINALIZANDO;
+            case CONCLUIDA -> CONCLUIDA;
+        };
+    }
+
+    /** Converte a etapa de produção no selo correspondente. */
+    public static Status de(EtapaProducao etapa) {
+        return switch (etapa) {
+            case COLHIDO -> COLHIDO;
+            case SECAGEM -> SECAGEM;
+            case BENEFICIAMENTO -> BENEFICIAMENTO;
+            case ARMAZENADO -> ARMAZENADO;
         };
     }
 

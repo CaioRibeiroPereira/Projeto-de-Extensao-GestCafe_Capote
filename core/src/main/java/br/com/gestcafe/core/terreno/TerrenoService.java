@@ -15,6 +15,7 @@ import br.com.gestcafe.core.auditoria.AcaoAuditoria;
 import br.com.gestcafe.core.auditoria.AuditoriaService;
 import br.com.gestcafe.core.comum.RegraNegocioException;
 import br.com.gestcafe.core.comum.Validacao;
+import br.com.gestcafe.core.producao.ColheitaRepository;
 
 /**
  * Regras do cadastro de terrenos.
@@ -24,6 +25,7 @@ import br.com.gestcafe.core.comum.Validacao;
  *   <li>Área maior que zero; produtividade entre 0 e 150 sacas/ha (opcional).</li>
  *   <li>A próxima colheita não pode ser uma data passada (só é conferida quando a data muda,
  *       para não travar a edição de um terreno antigo).</li>
+ *   <li>Terreno com colheita registrada não pode ser excluído.</li>
  *   <li>Excluir é lógico, e toda alteração vai para a auditoria.</li>
  * </ul>
  */
@@ -37,12 +39,15 @@ public class TerrenoService {
     private final VariedadeRepository variedades;
     private final Validacao validacao;
     private final AuditoriaService auditoria;
+    private final ColheitaRepository colheitas;
     private final Clock relogio;
 
-    public TerrenoService(TerrenoRepository repositorio, VariedadeRepository variedades, Validacao validacao,
-            AuditoriaService auditoria, ObjectProvider<Clock> relogio) {
+    public TerrenoService(TerrenoRepository repositorio, VariedadeRepository variedades,
+            ColheitaRepository colheitas, Validacao validacao, AuditoriaService auditoria,
+            ObjectProvider<Clock> relogio) {
         this.repositorio = repositorio;
         this.variedades = variedades;
+        this.colheitas = colheitas;
         this.validacao = validacao;
         this.auditoria = auditoria;
         // Nos testes dá para trocar o relógio; no app vale o relógio do computador.
@@ -109,6 +114,12 @@ public class TerrenoService {
     /** Exclusão lógica. */
     public void excluir(UUID id) {
         Terreno terreno = buscar(id);
+        long emColheitas = colheitas.countByTerrenoIdAndExcluidoFalse(id);
+        if (emColheitas > 0) {
+            throw new RegraNegocioException("O terreno " + terreno.getNome() + " tem "
+                    + (emColheitas == 1 ? "1 colheita registrada" : emColheitas + " colheitas registradas")
+                    + ". Exclua as colheitas na tela Produção antes de excluir o terreno.");
+        }
         terreno.excluir();
         auditoria.registrar(AcaoAuditoria.EXCLUIU, ENTIDADE, id, "Excluiu o terreno " + terreno.getNome());
     }

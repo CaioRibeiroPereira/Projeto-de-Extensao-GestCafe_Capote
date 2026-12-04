@@ -15,6 +15,7 @@ import br.com.gestcafe.core.auditoria.AcaoAuditoria;
 import br.com.gestcafe.core.auditoria.AuditoriaService;
 import br.com.gestcafe.core.comum.RegraNegocioException;
 import br.com.gestcafe.core.comum.Validacao;
+import br.com.gestcafe.core.producao.ColheitaRepository;
 import br.com.gestcafe.core.terreno.Variedade;
 import br.com.gestcafe.core.terreno.VariedadeRepository;
 
@@ -25,6 +26,7 @@ import br.com.gestcafe.core.terreno.VariedadeRepository;
  *   <li>Uma safra por ano (entre as não excluídas).</li>
  *   <li>Meta de pelo menos 1 saca; área (opcional) maior que zero.</li>
  *   <li>A previsão de término não pode ser antes do início.</li>
+ *   <li>Safra com colheita registrada não pode ser excluída.</li>
  *   <li>Excluir é lógico, e toda alteração vai para a auditoria.</li>
  * </ul>
  */
@@ -38,12 +40,14 @@ public class SafraService {
     private final VariedadeRepository variedades;
     private final Validacao validacao;
     private final AuditoriaService auditoria;
+    private final ColheitaRepository colheitas;
     private final Clock relogio;
 
-    public SafraService(SafraRepository repositorio, VariedadeRepository variedades, Validacao validacao,
-            AuditoriaService auditoria, ObjectProvider<Clock> relogio) {
+    public SafraService(SafraRepository repositorio, VariedadeRepository variedades, ColheitaRepository colheitas,
+            Validacao validacao, AuditoriaService auditoria, ObjectProvider<Clock> relogio) {
         this.repositorio = repositorio;
         this.variedades = variedades;
+        this.colheitas = colheitas;
         this.validacao = validacao;
         this.auditoria = auditoria;
         this.relogio = relogio.getIfAvailable(Clock::systemDefaultZone);
@@ -106,6 +110,12 @@ public class SafraService {
     /** Exclusão lógica. */
     public void excluir(UUID id) {
         Safra safra = buscar(id);
+        long emColheitas = colheitas.countBySafraIdAndExcluidoFalse(id);
+        if (emColheitas > 0) {
+            throw new RegraNegocioException("A safra " + safra.getAno() + " tem "
+                    + (emColheitas == 1 ? "1 colheita registrada" : emColheitas + " colheitas registradas")
+                    + ". Exclua as colheitas na tela Produção antes de excluir a safra.");
+        }
         safra.excluir();
         auditoria.registrar(AcaoAuditoria.EXCLUIU, ENTIDADE, id, "Excluiu a safra " + safra.getAno());
     }

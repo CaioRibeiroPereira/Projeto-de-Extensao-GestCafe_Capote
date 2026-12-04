@@ -479,6 +479,12 @@
     -fx-text-fill: -gc-gray-700;
 }
 
+/* Etapas da produção */
+.badge-colhido        { -fx-background-color: -gc-orange-100; -fx-text-fill: -gc-orange-800; }
+.badge-secagem        { -fx-background-color: -gc-amber-100;  -fx-text-fill: -gc-amber-800; }
+.badge-beneficiamento { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
+.badge-armazenado     { -fx-background-color: -gc-green-100;  -fx-text-fill: -gc-green-800; }
+
 /* Funcionários */
 .badge-ativo         { -fx-background-color: -gc-green-100;  -fx-text-fill: -gc-green-800; }
 .badge-ferias        { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
@@ -825,6 +831,56 @@
     -fx-border-color: -gc-gray-200 transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
     -fx-padding: 12 0 0 0;
+}
+
+/* ============================================================ Produção */
+
+/* Linha "820 / 1.200 sacas · 68%" do card de colheita */
+.colheita-progresso {
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-gray-600;
+}
+
+.colheita-percentual {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-vinho;
+}
+
+/* Etapas de processamento: caixas bege com círculo vinho numerado */
+.etapa-caixa {
+    -fx-background-color: -gc-bege;
+    -fx-background-radius: 10;
+    -fx-padding: 16;
+}
+
+.etapa-numero {
+    -fx-background-color: -gc-vinho;
+    -fx-background-radius: 999;
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-max-width: 32;
+    -fx-max-height: 32;
+    -fx-alignment: center;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-branco;
+}
+
+.etapa-nome {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-900;
+}
+
+.etapa-valor {
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-gray-600;
+}
+
+.etapa-seta {
+    -fx-icon-color: -gc-gray-400;
+    -fx-icon-size: 18;
 }
 
 /* ============================================================ Código de recuperação */

@@ -9,8 +9,8 @@ import java.util.Optional;
 /**
  * KPIs da tela Safras, CALCULADOS a partir das safras cadastradas.
  *
- * <p>Qualidade SCA e % colhido dependem dos registros de produção (próxima etapa),
- * por isso ainda não estão aqui: a tela mostra "—" em vez de inventar número.</p>
+ * <p>Qualidade SCA e % colhido vêm dos registros de produção
+ * ({@code ProducaoService.porSafra()}); a tela junta as duas informações.</p>
  *
  * @param atual            a safra em andamento; se nenhuma estiver, a mais recente que já começou
  * @param anterior         a safra do ano anterior ao da atual (se existir)

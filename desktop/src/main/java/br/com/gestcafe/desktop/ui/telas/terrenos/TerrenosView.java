@@ -20,6 +20,8 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 import org.springframework.stereotype.Component;
 
+import br.com.gestcafe.core.producao.ProducaoAcumulada;
+import br.com.gestcafe.core.producao.ProducaoService;
 import br.com.gestcafe.core.terreno.FaixaProdutividade;
 import br.com.gestcafe.core.terreno.IndicadoresTerrenos;
 import br.com.gestcafe.core.terreno.StatusTerreno;
@@ -66,10 +68,16 @@ public class TerrenosView implements FabricaTela {
 
     private final TerrenoService service;
     private final VariedadeService variedades;
+    private final ProducaoService producao;
 
-    public TerrenosView(TerrenoService service, VariedadeService variedades) {
+    public TerrenosView(TerrenoService service, VariedadeService variedades, ProducaoService producao) {
         this.service = service;
         this.variedades = variedades;
+        this.producao = producao;
+    }
+
+    /** Os terrenos e o que já foi colhido em cada um (chave = id do terreno). */
+    private record Dados(PainelTerrenos painel, Map<UUID, ProducaoAcumulada> producao) {
     }
 
     @Override
@@ -107,13 +115,17 @@ public class TerrenosView implements FabricaTela {
         }
 
         private void carregar() {
-            Task<PainelTerrenos> tarefa = Tarefas.de(service::painel);
+            Task<Dados> tarefa = Tarefas.de(() -> new Dados(service.painel(), producao.porTerreno()));
             tarefa.setOnSucceeded(e -> mostrar(tarefa.getValue()));
             tarefa.setOnFailed(e -> Erros.tratar(tarefa.getException(), "Não foi possível carregar os terrenos."));
             Tarefas.executar(tarefa);
         }
 
-        private void mostrar(PainelTerrenos painel) {
+        private Map<UUID, ProducaoAcumulada> colhido = Map.of();
+
+        private void mostrar(Dados dados) {
+            colhido = dados.producao();
+            PainelTerrenos painel = dados.painel();
             mostrarIndicadores(painel.indicadores());
             List<TerrenoResumo> terrenos = painel.terrenos();
             if (terrenos.isEmpty()) {
@@ -164,8 +176,8 @@ public class TerrenosView implements FabricaTela {
             produtividade(info, terreno);
             info.adicionar("Próxima Colheita", Fmt.data(terreno.proximaColheita()));
 
-            // Colheitas chegam com a tela Safras/Produção; até lá não há o que mostrar.
-            Label ultima = new Label("Última colheita: " + Fmt.VAZIO);
+            // Data do registro de produção mais recente do terreno (tela Produção).
+            Label ultima = new Label("Última colheita: " + Fmt.data(producaoDe(terreno).ultimaData().orElse(null)));
             ultima.getStyleClass().add("text-xs");
             Region espacoRodape = new Region();
             HBox.setHgrow(espacoRodape, Priority.ALWAYS);
@@ -212,6 +224,10 @@ public class TerrenosView implements FabricaTela {
             Tarefas.executar(tarefa);
         }
 
+        private ProducaoAcumulada producaoDe(TerrenoResumo terreno) {
+            return colhido.getOrDefault(terreno.id(), ProducaoAcumulada.VAZIA);
+        }
+
         // ------------------------------------------------------------------ Detalhes
 
         private void abrirDetalhes(TerrenoResumo terreno) {
@@ -221,6 +237,9 @@ public class TerrenosView implements FabricaTela {
             info.adicionar("Variedade", terreno.variedadeNome());
             produtividade(info, terreno);
             info.adicionar("Próxima Colheita", Fmt.data(terreno.proximaColheita()));
+            ProducaoAcumulada colhida = producaoDe(terreno);
+            info.adicionar("Última colheita", Fmt.data(colhida.ultimaData().orElse(null)));
+            info.adicionar("Total colhido", colhida.sacas().signum() == 0 ? null : Fmt.sacas(colhida.sacas()));
             info.adicionar("Cadastrado em", terreno.criadoEm() == null ? null
                     : Fmt.data(java.time.LocalDate.ofInstant(terreno.criadoEm(), java.time.ZoneId.systemDefault())));
 

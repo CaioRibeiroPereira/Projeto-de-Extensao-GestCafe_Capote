@@ -21,6 +21,8 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 import org.springframework.stereotype.Component;
 
+import br.com.gestcafe.core.producao.ProducaoAcumulada;
+import br.com.gestcafe.core.producao.ProducaoService;
 import br.com.gestcafe.core.safra.IndicadoresSafras;
 import br.com.gestcafe.core.safra.SafraForm;
 import br.com.gestcafe.core.safra.SafraResumo;
@@ -54,20 +56,28 @@ import br.com.gestcafe.desktop.ui.shell.Rota;
 
 /**
  * Tela Safras: KPIs calculados, histórico em tabela e modais de criar, editar e detalhes.
- * Segue o mesmo padrão da tela Terrenos. Os gráficos e os KPIs de qualidade e % colhido
- * chegam junto com os registros de produção.
+ * Segue o mesmo padrão da tela Terrenos. Qualidade SCA e % colhido vêm dos registros
+ * de produção (tela Produção). Os gráficos chegam numa etapa própria.
  */
 @Component
 public class SafrasView implements FabricaTela {
 
-    private static final String SEM_PRODUCAO = "Aguardando registros de produção";
-
     private final SafraService service;
     private final VariedadeService variedades;
+    private final ProducaoService producao;
 
-    public SafrasView(SafraService service, VariedadeService variedades) {
+    public SafrasView(SafraService service, VariedadeService variedades, ProducaoService producao) {
         this.service = service;
         this.variedades = variedades;
+        this.producao = producao;
+    }
+
+    /** As safras e o que já foi colhido em cada uma (chave = id da safra). */
+    private record Dados(PainelSafras painel, Map<UUID, ProducaoAcumulada> producao) {
+
+        ProducaoAcumulada de(SafraResumo safra) {
+            return producao.getOrDefault(safra.id(), ProducaoAcumulada.VAZIA);
+        }
     }
 
     @Override
@@ -95,23 +105,23 @@ public class SafrasView implements FabricaTela {
             nova.setOnAction(e -> abrirFormulario(null));
             CabecalhoPagina cabecalho = new CabecalhoPagina(Rota.SAFRAS.rotulo(), Rota.SAFRAS.subtitulo(), nova);
 
-            // Qualidade e % colhido vêm dos registros de produção (próxima etapa).
-            qualidade.setIndicador(SEM_PRODUCAO, KpiCard.Tendencia.NEUTRA);
-            colhido.setIndicador(SEM_PRODUCAO, KpiCard.Tendencia.NEUTRA);
-
             GradeResponsiva kpis = new GradeResponsiva(Responsivo.KPIS, atual, meta, qualidade, colhido);
             raiz = new VBox(24, cabecalho, kpis, conteudo);
             carregar();
         }
 
         private void carregar() {
-            Task<PainelSafras> tarefa = Tarefas.de(service::painel);
+            Task<Dados> tarefa = Tarefas.de(() -> new Dados(service.painel(), producao.porSafra()));
             tarefa.setOnSucceeded(e -> mostrar(tarefa.getValue()));
             tarefa.setOnFailed(e -> Erros.tratar(tarefa.getException(), "Não foi possível carregar as safras."));
             Tarefas.executar(tarefa);
         }
 
-        private void mostrar(PainelSafras painel) {
+        private Dados dados;
+
+        private void mostrar(Dados novos) {
+            dados = novos;
+            PainelSafras painel = novos.painel();
             mostrarIndicadores(painel.indicadores());
 
             Label titulo = new Label("Histórico de Safras");
@@ -136,6 +146,7 @@ public class SafrasView implements FabricaTela {
                 atual.setValor(null);
                 atual.setIndicador("Nenhuma safra começou ainda", KpiCard.Tendencia.NEUTRA);
             });
+            mostrarProducao(kpis);
             kpis.variacaoMetaPct().ifPresentOrElse(v -> {
                 int sinal = v.signum();
                 meta.setValor((sinal > 0 ? "+" : "") + Fmt.percentual(v));
@@ -147,6 +158,35 @@ public class SafrasView implements FabricaTela {
                 meta.setValor(null);
                 meta.setIndicador("Sem safra do ano anterior para comparar", KpiCard.Tendencia.NEUTRA);
             });
+        }
+
+        /** Qualidade SCA e % colhido da safra atual, a partir dos registros de produção. */
+        private void mostrarProducao(IndicadoresSafras kpis) {
+            if (kpis.atual().isEmpty()) {
+                qualidade.setValor(null);
+                qualidade.setIndicador("Sem safra atual", KpiCard.Tendencia.NEUTRA);
+                colhido.setValor(null);
+                colhido.setIndicador("Sem safra atual", KpiCard.Tendencia.NEUTRA);
+                return;
+            }
+            SafraResumo safra = kpis.atual().get();
+            ProducaoAcumulada colhida = dados.de(safra);
+            colhida.qualidadeMedia().ifPresentOrElse(q -> {
+                qualidade.setValor(Fmt.numero(q, 1) + " pts");
+                qualidade.setIndicador("Média da safra " + safra.ano() + ", ponderada pelas sacas",
+                        KpiCard.Tendencia.NEUTRA);
+            }, () -> {
+                qualidade.setValor(null);
+                qualidade.setIndicador("Nenhuma nota SCA na safra " + safra.ano(), KpiCard.Tendencia.NEUTRA);
+            });
+            if (colhida.sacas().signum() == 0) {
+                colhido.setValor(Fmt.percentual(0));
+                colhido.setIndicador("Nada colhido na safra " + safra.ano() + " ainda", KpiCard.Tendencia.NEUTRA);
+            } else {
+                colhido.setValor(Fmt.percentual(colhida.percentualDe(safra.metaSacas())));
+                colhido.setIndicador(Fmt.sacas(colhida.sacas()) + " de " + Fmt.sacas(safra.metaSacas()),
+                        KpiCard.Tendencia.NEUTRA);
+            }
         }
 
         // ------------------------------------------------------------------ Tabela
@@ -203,6 +243,11 @@ public class SafrasView implements FabricaTela {
             InfoGrid info = new InfoGrid();
             info.adicionar("Status", safra.status().rotulo());
             info.adicionar("Meta", Fmt.sacas(safra.metaSacas()));
+            ProducaoAcumulada colhida = dados.de(safra);
+            info.adicionar("Colhido", Fmt.sacas(colhida.sacas()) + " ("
+                    + Fmt.percentual(colhida.percentualDe(safra.metaSacas())) + " da meta)");
+            info.adicionar("Qualidade SCA", colhida.qualidadeMedia().map(q -> Fmt.numero(q, 1) + " pts")
+                    .orElse(null));
             info.adicionar("Variedade", safra.variedadeNome());
             info.adicionar("Área", Fmt.hectares(safra.areaHa()));
             info.adicionar("Início", Fmt.data(safra.inicio()));
