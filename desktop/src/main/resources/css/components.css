@@ -883,6 +883,111 @@
     -fx-icon-size: 18;
 }
 
+/* ============================================================ Controle segmentado (ControleSegmentado.java) */
+
+.controle-segmentado {
+    -fx-background-color: -gc-gray-100;
+    -fx-background-radius: 8;
+    -fx-padding: 3;
+    -fx-spacing: 2;
+    -fx-alignment: center-left;
+}
+
+.segmento {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 6 12;
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-gray-600;
+    -fx-cursor: hand;
+}
+
+.segmento:selected {
+    -fx-background-color: -gc-branco;
+    -fx-font-family: "Inter Medium";
+    -fx-text-fill: -gc-gray-900;
+    -fx-effect: dropshadow(gaussian, -gc-sombra-forte, 3, 0, 0, 1);
+}
+
+.segmento:disabled {
+    -fx-opacity: 0.6;
+}
+
+/* ============================================================ Dashboard */
+
+.alerta {
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+}
+
+.alerta-circulo {
+    -fx-background-radius: 999;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+}
+
+.alerta-icone {
+    -fx-icon-size: 18;
+}
+
+.alerta-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-900;
+}
+
+.alerta-perigo                    { -fx-background-color: -gc-red-50; }
+.alerta-perigo .alerta-circulo    { -fx-background-color: -gc-red-100; }
+.alerta-perigo .alerta-icone      { -fx-icon-color: -gc-red-700; }
+.alerta-atencao                   { -fx-background-color: -gc-amber-50; }
+.alerta-atencao .alerta-circulo   { -fx-background-color: -gc-amber-100; }
+.alerta-atencao .alerta-icone     { -fx-icon-color: -gc-amber-700; }
+.alerta-informacao                { -fx-background-color: -gc-blue-50; }
+.alerta-informacao .alerta-circulo { -fx-background-color: -gc-blue-100; }
+.alerta-informacao .alerta-icone  { -fx-icon-color: -gc-blue-700; }
+
+/* Card vinho "Clima Hoje" */
+.card-clima {
+    -fx-background-color: -gc-vinho;
+    -fx-background-radius: 12;
+    -fx-padding: 24;
+}
+
+.clima-rotulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 12px;
+    -fx-text-fill: -gc-branco-70;
+}
+
+.clima-icone {
+    -fx-icon-color: -gc-branco;
+    -fx-icon-size: 36;
+}
+
+.clima-valor {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 32px;
+    -fx-text-fill: -gc-branco;
+}
+
+.clima-texto {
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-branco-70;
+}
+
+.atividade {
+    -fx-border-color: transparent transparent -gc-gray-100 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 10 0;
+}
+
+.atividade-texto {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-gray-800;
+}
+
 /* ============================================================ Código de recuperação */
 
 .caixa-codigo {
