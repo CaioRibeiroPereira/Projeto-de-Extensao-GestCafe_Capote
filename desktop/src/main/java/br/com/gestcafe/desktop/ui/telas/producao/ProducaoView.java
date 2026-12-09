@@ -3,6 +3,7 @@ package br.com.gestcafe.desktop.ui.telas.producao;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,7 @@ import br.com.gestcafe.core.producao.ColheitaForm;
 import br.com.gestcafe.core.producao.ColheitaResumo;
 import br.com.gestcafe.core.producao.EtapaProducao;
 import br.com.gestcafe.core.producao.IndicadoresProducao;
+import br.com.gestcafe.core.producao.PontoMensal;
 import br.com.gestcafe.core.producao.ProducaoService;
 import br.com.gestcafe.core.producao.ProducaoService.PainelProducao;
 import br.com.gestcafe.core.producao.RegistroForm;
@@ -45,11 +47,15 @@ import br.com.gestcafe.desktop.ui.componentes.BotaoExcluir;
 import br.com.gestcafe.desktop.ui.componentes.Botoes;
 import br.com.gestcafe.desktop.ui.componentes.CabecalhoPagina;
 import br.com.gestcafe.desktop.ui.componentes.CampoFormulario;
+import br.com.gestcafe.desktop.ui.componentes.CardGrafico;
 import br.com.gestcafe.desktop.ui.componentes.Data;
 import br.com.gestcafe.desktop.ui.componentes.Erros;
 import br.com.gestcafe.desktop.ui.componentes.EstadoVazio;
 import br.com.gestcafe.desktop.ui.componentes.Fmt;
 import br.com.gestcafe.desktop.ui.componentes.GradeResponsiva;
+import br.com.gestcafe.desktop.ui.componentes.GraficoBarras;
+import br.com.gestcafe.desktop.ui.componentes.GraficoLinha;
+import br.com.gestcafe.desktop.ui.componentes.Graficos;
 import br.com.gestcafe.desktop.ui.componentes.InfoGrid;
 import br.com.gestcafe.desktop.ui.componentes.KpiCard;
 import br.com.gestcafe.desktop.ui.componentes.LeituraNumero;
@@ -65,9 +71,9 @@ import br.com.gestcafe.desktop.ui.shell.Rota;
 
 /**
  * Tela Produção: KPIs calculados, cards das colheitas em andamento, sacas em cada etapa
- * de processamento e a tabela "Produção Recente". Modais: colheita (criar/editar),
- * "Atualizar produção" (registrar um lote) e detalhes da colheita.
- * Os gráficos de produção e qualidade chegam numa etapa própria.
+ * de processamento, gráficos de produção e qualidade dos últimos meses e a tabela
+ * "Produção Recente". Modais: colheita (criar/editar), "Atualizar produção" (registrar um lote)
+ * e detalhes da colheita.
  */
 @Component
 public class ProducaoView implements FabricaTela {
@@ -133,7 +139,7 @@ public class ProducaoView implements FabricaTela {
             ultimoPainel = painel;
             mostrarIndicadores(painel.indicadores());
             conteudo.getChildren().setAll(cardColheitas(painel.colheitas()), cardEtapas(painel.indicadores()),
-                    cardRecentes(painel.registros()));
+                    graficos(painel.ultimosMeses()), cardRecentes(painel.registros()));
         }
 
         private void mostrarIndicadores(IndicadoresProducao kpis) {
@@ -294,6 +300,40 @@ public class ProducaoView implements FabricaTela {
             VBox card = new VBox(16, titulo, etapas, ajuda);
             card.getStyleClass().add("card");
             return card;
+        }
+
+        // ------------------------------------------------------------------ Gráficos
+
+        /**
+         * Produção (barras vinho) e qualidade (linha marrom) dos últimos meses, lado a lado.
+         * Eixo da qualidade 84–96: a faixa 85–96 da especificação, arredondada para o passo de 2.
+         */
+        private Node graficos(List<PontoMensal> meses) {
+            boolean comAno = Graficos.variosAnos(meses.stream().map(PontoMensal::mes).toList());
+            List<String> rotulos = meses.stream().map(p -> Graficos.mes(p.mes(), comAno)).toList();
+            String periodo = "Últimos " + meses.size() + " meses";
+
+            CardGrafico producao = new CardGrafico("Produção", periodo + ", em sacas");
+            if (meses.stream().allMatch(p -> p.sacas().signum() == 0)) {
+                producao.mostrarVazio("Nenhuma colheita registrada nesse período.");
+            } else {
+                GraficoBarras barras = new GraficoBarras("grafico-producao", Fmt::sacas);
+                barras.mostrar(rotulos, List.of(new GraficoBarras.Serie("Sacas",
+                        meses.stream().map(PontoMensal::sacas).toList())));
+                producao.mostrar(barras);
+            }
+
+            CardGrafico qualidade = new CardGrafico("Qualidade", periodo + ", nota SCA média ponderada pelas sacas");
+            List<BigDecimal> notas = new ArrayList<>();
+            meses.forEach(p -> notas.add(p.qualidade().orElse(null)));
+            if (notas.stream().allMatch(n -> n == null)) {
+                qualidade.mostrarVazio("Nenhuma nota SCA registrada nesse período.");
+            } else {
+                GraficoLinha linha = new GraficoLinha("grafico-qualidade", v -> Fmt.numero(v, 1) + " pts", 84, 96, 2);
+                linha.mostrar(rotulos, "Qualidade SCA", notas);
+                qualidade.mostrar(linha);
+            }
+            return new GradeResponsiva(Responsivo.DUAS_COLUNAS, producao, qualidade);
         }
 
         // ------------------------------------------------------------------ Produção recente

@@ -32,6 +32,8 @@
 .grafico-receita-despesa  { CHART_COLOR_1: -gc-dourado; CHART_COLOR_2: -gc-vinho; }
 .grafico-fluxo-caixa      { CHART_COLOR_1: -gc-vinho;   CHART_COLOR_2: -gc-despesa; }
 .grafico-producao-mensal  { CHART_COLOR_1: -gc-verde; }
+.grafico-producao         { CHART_COLOR_1: -gc-vinho; }
+.grafico-comparacao-safras { CHART_COLOR_1: -gc-gray-300; CHART_COLOR_2: -gc-vinho; }
 .grafico-qualidade        { CHART_COLOR_1: -gc-marrom; }
 .grafico-temperatura      { CHART_COLOR_1: -gc-marrom; }
 .grafico-chuva            { CHART_COLOR_1: -gc-azul; }
@@ -142,6 +144,23 @@
 .chart-pie-label,
 .chart-pie-label-line {
     visibility: hidden;
+}
+
+/* ============================================================ Card de gráfico (CardGrafico.java) */
+
+.grafico-area {
+    -fx-min-height: 248;
+}
+
+.grafico-vazio {
+    -fx-font-size: 13px;
+    -fx-text-fill: -gc-gray-500;
+    -fx-text-alignment: center;
+}
+
+.grafico-vazio-icone {
+    -fx-icon-color: -gc-gray-300;
+    -fx-icon-size: 28;
 }
 
 /* ============================================================ Tooltip dos gráficos */

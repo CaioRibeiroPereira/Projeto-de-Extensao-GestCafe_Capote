@@ -2,6 +2,7 @@ package br.com.gestcafe.desktop.ui.telas.safras;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,7 +23,10 @@ import org.kordamp.ikonli.feather.Feather;
 import org.springframework.stereotype.Component;
 
 import br.com.gestcafe.core.producao.ProducaoAcumulada;
+import br.com.gestcafe.core.producao.PontoMensal;
+import br.com.gestcafe.core.producao.PontoSafra;
 import br.com.gestcafe.core.producao.ProducaoService;
+import br.com.gestcafe.core.producao.ProducaoService.GraficosSafras;
 import br.com.gestcafe.core.safra.IndicadoresSafras;
 import br.com.gestcafe.core.safra.SafraForm;
 import br.com.gestcafe.core.safra.SafraResumo;
@@ -36,11 +40,15 @@ import br.com.gestcafe.desktop.ui.componentes.BotaoExcluir;
 import br.com.gestcafe.desktop.ui.componentes.Botoes;
 import br.com.gestcafe.desktop.ui.componentes.CabecalhoPagina;
 import br.com.gestcafe.desktop.ui.componentes.CampoFormulario;
+import br.com.gestcafe.desktop.ui.componentes.CardGrafico;
 import br.com.gestcafe.desktop.ui.componentes.Data;
 import br.com.gestcafe.desktop.ui.componentes.Erros;
 import br.com.gestcafe.desktop.ui.componentes.EstadoVazio;
 import br.com.gestcafe.desktop.ui.componentes.Fmt;
 import br.com.gestcafe.desktop.ui.componentes.GradeResponsiva;
+import br.com.gestcafe.desktop.ui.componentes.GraficoBarras;
+import br.com.gestcafe.desktop.ui.componentes.GraficoLinha;
+import br.com.gestcafe.desktop.ui.componentes.Graficos;
 import br.com.gestcafe.desktop.ui.componentes.InfoGrid;
 import br.com.gestcafe.desktop.ui.componentes.KpiCard;
 import br.com.gestcafe.desktop.ui.componentes.LeituraNumero;
@@ -57,7 +65,8 @@ import br.com.gestcafe.desktop.ui.shell.Rota;
 /**
  * Tela Safras: KPIs calculados, histórico em tabela e modais de criar, editar e detalhes.
  * Segue o mesmo padrão da tela Terrenos. Qualidade SCA e % colhido vêm dos registros
- * de produção (tela Produção). Os gráficos chegam numa etapa própria.
+ * de produção (tela Produção), assim como os 3 gráficos: comparação de safras,
+ * evolução da qualidade e produção mensal da safra atual.
  */
 @Component
 public class SafrasView implements FabricaTela {
@@ -73,7 +82,7 @@ public class SafrasView implements FabricaTela {
     }
 
     /** As safras e o que já foi colhido em cada uma (chave = id da safra). */
-    private record Dados(PainelSafras painel, Map<UUID, ProducaoAcumulada> producao) {
+    private record Dados(PainelSafras painel, Map<UUID, ProducaoAcumulada> producao, GraficosSafras graficos) {
 
         ProducaoAcumulada de(SafraResumo safra) {
             return producao.getOrDefault(safra.id(), ProducaoAcumulada.VAZIA);
@@ -97,7 +106,7 @@ public class SafrasView implements FabricaTela {
         private final KpiCard meta = new KpiCard("Meta vs. Safra Anterior", Feather.TRENDING_UP, KpiCard.Cor.DOURADO);
         private final KpiCard qualidade = new KpiCard("Qualidade SCA", Feather.AWARD, KpiCard.Cor.AZUL);
         private final KpiCard colhido = new KpiCard("Colheita Atual", Feather.PERCENT, KpiCard.Cor.MARROM);
-        private final VBox conteudo = new VBox();
+        private final VBox conteudo = new VBox(24);
         private final VBox raiz;
 
         Tela() {
@@ -111,7 +120,8 @@ public class SafrasView implements FabricaTela {
         }
 
         private void carregar() {
-            Task<Dados> tarefa = Tarefas.de(() -> new Dados(service.painel(), producao.porSafra()));
+            Task<Dados> tarefa = Tarefas.de(() -> new Dados(service.painel(), producao.porSafra(),
+                    producao.graficosSafras()));
             tarefa.setOnSucceeded(e -> mostrar(tarefa.getValue()));
             tarefa.setOnFailed(e -> Erros.tratar(tarefa.getException(), "Não foi possível carregar as safras."));
             Tarefas.executar(tarefa);
@@ -134,7 +144,16 @@ public class SafrasView implements FabricaTela {
             } else {
                 card.getChildren().add(tabela(painel.safras()));
             }
-            conteudo.getChildren().setAll(card);
+            if (painel.safras().isEmpty()) {
+                conteudo.getChildren().setAll(card);
+                return;
+            }
+            GraficosSafras graficos = novos.graficos();
+            conteudo.getChildren().setAll(
+                    new GradeResponsiva(Responsivo.DUAS_COLUNAS, comparacao(graficos.comparacao()),
+                            qualidadePorSafra(graficos.comparacao())),
+                    producaoMensal(graficos),
+                    card);
         }
 
         private void mostrarIndicadores(IndicadoresSafras kpis) {
@@ -187,6 +206,61 @@ public class SafrasView implements FabricaTela {
                 colhido.setIndicador(Fmt.sacas(colhida.sacas()) + " de " + Fmt.sacas(safra.metaSacas()),
                         KpiCard.Tendencia.NEUTRA);
             }
+        }
+
+        // ------------------------------------------------------------------ Gráficos
+
+        /** Barras: meta (cinza) e colhido (vinho) de cada safra. */
+        private Node comparacao(List<PontoSafra> pontos) {
+            CardGrafico card = new CardGrafico("Comparação de Safras", "Meta e sacas colhidas das safras mais recentes");
+            if (pontos.isEmpty()) {
+                card.mostrarVazio("Nenhuma safra começou ainda.");
+                return card;
+            }
+            List<String> anos = pontos.stream().map(p -> String.valueOf(p.ano())).toList();
+            GraficoBarras grafico = new GraficoBarras("grafico-comparacao-safras", Fmt::sacas);
+            grafico.mostrar(anos, List.of(
+                    new GraficoBarras.Serie("Meta", pontos.stream().map(PontoSafra::metaSacas).toList()),
+                    new GraficoBarras.Serie("Colhido", pontos.stream().map(PontoSafra::colhido).toList())));
+            card.mostrar(grafico);
+            return card;
+        }
+
+        /** Linha: nota SCA média de cada safra (eixo 78–96). */
+        private Node qualidadePorSafra(List<PontoSafra> pontos) {
+            CardGrafico card = new CardGrafico("Evolução da Qualidade", "Nota SCA média de cada safra, ponderada pelas sacas");
+            List<BigDecimal> notas = new ArrayList<>();
+            pontos.forEach(p -> notas.add(p.qualidade().orElse(null)));
+            if (notas.stream().allMatch(n -> n == null)) {
+                card.mostrarVazio("Nenhuma nota SCA registrada nas safras.");
+                return card;
+            }
+            GraficoLinha grafico = new GraficoLinha("grafico-qualidade", v -> Fmt.numero(v, 1) + " pts", 78, 96, 2);
+            grafico.mostrar(pontos.stream().map(p -> String.valueOf(p.ano())).toList(), "Qualidade SCA", notas);
+            card.mostrar(grafico);
+            return card;
+        }
+
+        /** Barras verdes: sacas mês a mês da safra atual. */
+        private Node producaoMensal(GraficosSafras graficos) {
+            if (graficos.atual().isEmpty()) {
+                CardGrafico card = new CardGrafico("Produção Mensal", "Sacas colhidas por mês na safra atual");
+                card.mostrarVazio("Nenhuma safra começou ainda.");
+                return card;
+            }
+            List<PontoMensal> meses = graficos.mensal();
+            CardGrafico card = new CardGrafico("Produção Mensal",
+                    "Sacas colhidas por mês na safra " + graficos.atual().get().ano());
+            if (meses.stream().allMatch(p -> p.sacas().signum() == 0)) {
+                card.mostrarVazio("Nenhuma colheita registrada nesta safra ainda.");
+                return card;
+            }
+            boolean comAno = Graficos.variosAnos(meses.stream().map(PontoMensal::mes).toList());
+            GraficoBarras grafico = new GraficoBarras("grafico-producao-mensal", Fmt::sacas);
+            grafico.mostrar(meses.stream().map(p -> Graficos.mes(p.mes(), comAno)).toList(),
+                    List.of(new GraficoBarras.Serie("Sacas", meses.stream().map(PontoMensal::sacas).toList())));
+            card.mostrar(grafico);
+            return card;
         }
 
         // ------------------------------------------------------------------ Tabela

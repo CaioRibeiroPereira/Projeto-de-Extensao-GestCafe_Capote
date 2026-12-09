@@ -3,11 +3,13 @@ package br.com.gestcafe.core.producao;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -20,8 +22,10 @@ import br.com.gestcafe.core.auditoria.AcaoAuditoria;
 import br.com.gestcafe.core.auditoria.AuditoriaService;
 import br.com.gestcafe.core.comum.RegraNegocioException;
 import br.com.gestcafe.core.comum.Validacao;
+import br.com.gestcafe.core.safra.IndicadoresSafras;
 import br.com.gestcafe.core.safra.Safra;
 import br.com.gestcafe.core.safra.SafraRepository;
+import br.com.gestcafe.core.safra.SafraResumo;
 import br.com.gestcafe.core.terreno.Terreno;
 import br.com.gestcafe.core.terreno.TerrenoRepository;
 
@@ -42,6 +46,8 @@ public class ProducaoService {
 
     static final String ENTIDADE_COLHEITA = "Colheita";
     static final String ENTIDADE_REGISTRO = "RegistroProducao";
+    /** Quantos meses os gráficos da tela Produção mostram. */
+    public static final int MESES_GRAFICO = 6;
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final ColheitaRepository colheitas;
@@ -79,13 +85,43 @@ public class ProducaoService {
                 .map(c -> ColheitaResumo.de(c, ProducaoAcumulada.de(porColheita.getOrDefault(c.getId(), List.of()))))
                 .sorted(Comparator.comparing((ColheitaResumo c) -> !c.status().ativa()))
                 .toList();
-        return new PainelProducao(resumo, lista,
-                IndicadoresProducao.calcular(resumo, lista, LocalDate.now(relogio)));
+        LocalDate hoje = LocalDate.now(relogio);
+        return new PainelProducao(resumo, lista, IndicadoresProducao.calcular(resumo, lista, hoje),
+                GraficosProducao.ultimosMeses(lista, YearMonth.from(hoje), MESES_GRAFICO));
     }
 
-    /** Tudo o que a tela Produção mostra. */
+    /**
+     * Tudo o que a tela Produção mostra.
+     *
+     * @param ultimosMeses sacas e qualidade dos últimos {@link #MESES_GRAFICO} meses (para os gráficos)
+     */
     public record PainelProducao(List<ColheitaResumo> colheitas, List<RegistroResumo> registros,
-            IndicadoresProducao indicadores) {
+            IndicadoresProducao indicadores, List<PontoMensal> ultimosMeses) {
+    }
+
+    /** Séries dos gráficos da tela Safras. */
+    @Transactional(readOnly = true)
+    public GraficosSafras graficosSafras() {
+        LocalDate hoje = LocalDate.now(relogio);
+        List<SafraResumo> lista = safras.findByExcluidoFalseOrderByAnoDesc().stream()
+                .map(s -> SafraResumo.de(s, hoje)).toList();
+        List<RegistroResumo> todos = todosOsRegistros();
+        Map<UUID, ProducaoAcumulada> porSafra = todos.stream().collect(Collectors.groupingBy(
+                RegistroResumo::safraId, Collectors.collectingAndThen(Collectors.toList(), ProducaoAcumulada::de)));
+        Optional<SafraResumo> atual = IndicadoresSafras.calcular(lista).atual();
+        return new GraficosSafras(GraficosProducao.comparacao(lista, porSafra, hoje), atual,
+                atual.map(s -> GraficosProducao.daSafra(todos, s, hoje)).orElse(List.of()));
+    }
+
+    /**
+     * Séries da tela Safras.
+     *
+     * @param comparacao  meta, colhido e qualidade das safras mais recentes (da mais antiga para a mais nova)
+     * @param atual       a safra do gráfico mensal (a mesma do KPI "Safra Atual")
+     * @param mensal      sacas mês a mês da safra atual
+     */
+    public record GraficosSafras(List<PontoSafra> comparacao, Optional<SafraResumo> atual,
+            List<PontoMensal> mensal) {
     }
 
     /** Produção somada de cada safra (chave = id da safra). Safras sem registro ficam de fora. */

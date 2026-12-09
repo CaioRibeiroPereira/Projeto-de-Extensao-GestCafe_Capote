@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,8 +28,10 @@ import br.com.gestcafe.core.comum.ValidacaoException;
 import br.com.gestcafe.core.producao.ColheitaForm;
 import br.com.gestcafe.core.producao.ColheitaResumo;
 import br.com.gestcafe.core.producao.EtapaProducao;
+import br.com.gestcafe.core.producao.PontoMensal;
 import br.com.gestcafe.core.producao.ProducaoAcumulada;
 import br.com.gestcafe.core.producao.ProducaoService;
+import br.com.gestcafe.core.producao.ProducaoService.GraficosSafras;
 import br.com.gestcafe.core.producao.ProducaoService.PainelProducao;
 import br.com.gestcafe.core.producao.RegistroForm;
 import br.com.gestcafe.core.producao.RegistroResumo;
@@ -117,6 +120,25 @@ class ProducaoIntegracaoTest {
         assertThat(daSafra.sacas()).isEqualByComparingTo("400");
         assertThat(producao.porTerreno().get(talhao1).ultimaData()).contains(HOJE.minusDays(1));
         assertThat(producao.porTerreno()).doesNotContainKey(talhao2);
+    }
+
+    @Test
+    void seriesDosGraficosVemDosRegistros() {
+        ColheitaResumo c1 = colheita(talhao1, 1000);
+        registro(c1.id(), HOJE, "120", "86", EtapaProducao.COLHIDO);
+
+        List<PontoMensal> meses = producao.painel().ultimosMeses();
+        GraficosSafras graficos = producao.graficosSafras();
+
+        assertThat(meses).hasSize(ProducaoService.MESES_GRAFICO);
+        assertThat(meses.getLast().mes()).isEqualTo(YearMonth.from(HOJE));
+        assertThat(meses.getLast().sacas()).isEqualByComparingTo("120");
+        assertThat(graficos.atual()).hasValueSatisfying(s -> assertThat(s.id()).isEqualTo(safra));
+        assertThat(graficos.comparacao()).singleElement().satisfies(p -> {
+            assertThat(p.metaSacas()).isEqualTo(2000);
+            assertThat(p.colhido()).isEqualByComparingTo("120");
+        });
+        assertThat(graficos.mensal().getLast().sacas()).isEqualByComparingTo("120");
     }
 
     @Test
