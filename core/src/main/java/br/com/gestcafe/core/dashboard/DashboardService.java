@@ -22,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.gestcafe.core.auditoria.AcaoAuditoria;
 import br.com.gestcafe.core.auditoria.Auditoria;
 import br.com.gestcafe.core.auditoria.AuditoriaRepository;
+import br.com.gestcafe.core.estoque.EstoqueService;
+import br.com.gestcafe.core.estoque.EstoqueService.PainelEstoque;
+import br.com.gestcafe.core.estoque.IndicadoresEstoque;
 import br.com.gestcafe.core.producao.GraficosProducao;
 import br.com.gestcafe.core.producao.PontoMensal;
 import br.com.gestcafe.core.producao.ProducaoService;
@@ -34,8 +37,8 @@ import br.com.gestcafe.core.usuario.Usuario;
 import br.com.gestcafe.core.usuario.UsuarioRepository;
 
 /**
- * Junta o que o Dashboard mostra a partir do que JÁ existe: produção, terrenos, colheitas
- * e auditoria. Resultado financeiro, estoque, receita × despesa e clima entram quando
+ * Junta o que o Dashboard mostra a partir do que JÁ existe: produção, terrenos, colheitas,
+ * estoque e auditoria. Resultado financeiro, receita × despesa e clima entram quando
  * essas telas forem construídas (até lá a tela mostra "—", nunca número inventado).
  */
 @Service
@@ -50,14 +53,16 @@ public class DashboardService {
 
     private final ProducaoService producao;
     private final TerrenoService terrenos;
+    private final EstoqueService estoque;
     private final AuditoriaRepository auditoria;
     private final UsuarioRepository usuarios;
     private final Clock relogio;
 
-    public DashboardService(ProducaoService producao, TerrenoService terrenos, AuditoriaRepository auditoria,
-            UsuarioRepository usuarios, ObjectProvider<Clock> relogio) {
+    public DashboardService(ProducaoService producao, TerrenoService terrenos, EstoqueService estoque,
+            AuditoriaRepository auditoria, UsuarioRepository usuarios, ObjectProvider<Clock> relogio) {
         this.producao = producao;
         this.terrenos = terrenos;
+        this.estoque = estoque;
         this.auditoria = auditoria;
         this.usuarios = usuarios;
         this.relogio = relogio.getIfAvailable(Clock::systemDefaultZone);
@@ -76,6 +81,7 @@ public class DashboardService {
         LocalDate hoje = LocalDate.now(relogio);
         PainelProducao painelProducao = producao.painel();
         PainelTerrenos painelTerrenos = terrenos.painel();
+        PainelEstoque painelEstoque = estoque.painel();
         List<RegistroResumo> registros = painelProducao.registros();
 
         BigDecimal total = somar(registros, ano, mes);
@@ -87,8 +93,9 @@ public class DashboardService {
 
         return new PainelDashboard(total, variacao, porMes,
                 painelTerrenos.indicadores().proximaColheita(),
-                AlertasDashboard.gerar(painelTerrenos.terrenos(), painelProducao.colheitas(), hoje),
-                atividades());
+                AlertasDashboard.gerar(painelTerrenos.terrenos(), painelProducao.colheitas(),
+                        painelEstoque.itens(), painelEstoque.armazens(), hoje),
+                atividades(), painelEstoque.indicadores());
     }
 
     /** Anos do filtro: do atual para trás, {@link #ANOS_NO_FILTRO} no total. */
@@ -106,10 +113,11 @@ public class DashboardService {
      * @param proximaColheita   terreno com a próxima colheita marcada (não depende do filtro)
      * @param alertas           gerados a partir dos dados, do mais grave para o mais leve
      * @param atividades        últimas ações registradas na auditoria
+     * @param estoque           o estoque de agora (não depende do filtro)
      */
     public record PainelDashboard(BigDecimal producaoTotal, Optional<BigDecimal> variacaoPct,
             List<PontoMensal> producaoPorMes, Optional<ProximaColheita> proximaColheita, List<Alerta> alertas,
-            List<AtividadeRecente> atividades) {
+            List<AtividadeRecente> atividades, IndicadoresEstoque estoque) {
     }
 
     // ------------------------------------------------------------------ Interno

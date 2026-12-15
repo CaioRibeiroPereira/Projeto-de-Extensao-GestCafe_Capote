@@ -34,6 +34,15 @@ public class BarraProgresso extends ProgressBar {
         return barra;
     }
 
+    /** Ocupação de um armazém: aqui o aviso é o contrário, a barra fica âmbar quando está quase cheia. */
+    public static BarraProgresso ocupacao(double percentual, boolean quaseCheio) {
+        BarraProgresso barra = new BarraProgresso(percentual);
+        if (quaseCheio) {
+            barra.getStyleClass().add(CLASSE_ATENCAO);
+        }
+        return barra;
+    }
+
     /** Atualiza o valor (0 a 100) e, se for o caso, a cor. */
     public void setPercentual(double percentual) {
         double limitado = Math.max(0, Math.min(100, percentual));

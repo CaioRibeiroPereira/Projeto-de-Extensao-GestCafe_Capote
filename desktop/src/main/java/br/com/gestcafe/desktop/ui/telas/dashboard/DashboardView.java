@@ -29,6 +29,7 @@ import br.com.gestcafe.core.dashboard.Alerta;
 import br.com.gestcafe.core.dashboard.AtividadeRecente;
 import br.com.gestcafe.core.dashboard.DashboardService;
 import br.com.gestcafe.core.dashboard.DashboardService.PainelDashboard;
+import br.com.gestcafe.core.estoque.IndicadoresEstoque;
 import br.com.gestcafe.core.producao.PontoMensal;
 import br.com.gestcafe.desktop.sessao.PreferenciasLocais;
 import br.com.gestcafe.desktop.ui.componentes.Avatar;
@@ -49,7 +50,7 @@ import br.com.gestcafe.desktop.ui.shell.Rota;
 
 /**
  * Dashboard: visão geral da fazenda com o que JÁ existe no sistema (produção, terrenos,
- * colheitas e auditoria). Resultado financeiro, estoque, receita × despesa e clima mostram
+ * colheitas, estoque e auditoria). Resultado financeiro, receita × despesa e clima mostram
  * "—" com o motivo até essas telas serem construídas — nunca número inventado.
  * O filtro de ano/mês fica salvo nas preferências do computador.
  */
@@ -117,7 +118,6 @@ public class DashboardView implements FabricaTela {
                     Fmt.dataPorExtenso(LocalDate.now()), modo, filtroAno, filtroMes);
 
             financeiro.setIndicador("Disponível quando a tela Financeiro estiver pronta", KpiCard.Tendencia.NEUTRA);
-            estoque.setIndicador("Disponível quando a tela Estoque estiver pronta", KpiCard.Tendencia.NEUTRA);
 
             GradeResponsiva kpis = new GradeResponsiva(Responsivo.KPIS, producao, financeiro, estoque,
                     proximaColheita);
@@ -180,6 +180,15 @@ public class DashboardView implements FabricaTela {
                                 : sinal < 0 ? KpiCard.Tendencia.NEGATIVA : KpiCard.Tendencia.NEUTRA);
             }, () -> producao.setIndicador("Colhido em " + periodo, KpiCard.Tendencia.NEUTRA));
 
+            IndicadoresEstoque guardado = painel.estoque();
+            guardado.ocupacaoPct().ifPresentOrElse(pct -> {
+                estoque.setValor(Fmt.sacas(guardado.totalSacas()));
+                estoque.setIndicador(Fmt.percentual(pct) + " da capacidade dos armazéns", KpiCard.Tendencia.NEUTRA);
+            }, () -> {
+                estoque.setValor(null);
+                estoque.setIndicador("Nenhum armazém cadastrado", KpiCard.Tendencia.NEUTRA);
+            });
+
             painel.proximaColheita().ifPresentOrElse(p -> {
                 proximaColheita.setValor(Fmt.data(p.data()));
                 String quando = p.diasFaltando() == 0 ? "hoje" : p.diasFaltando() == 1 ? "amanhã"
@@ -240,8 +249,7 @@ public class DashboardView implements FabricaTela {
                 linha.getStyleClass().addAll("alerta", classe);
                 card.getChildren().add(linha);
             }
-            Label nota = new Label("Os avisos de estoque crítico e de insumos abaixo do mínimo entram quando "
-                    + "essas telas estiverem prontas.");
+            Label nota = new Label("Os avisos de insumos abaixo do mínimo entram quando a tela Insumos estiver pronta.");
             nota.getStyleClass().add("text-xs");
             nota.setWrapText(true);
             card.getChildren().add(nota);

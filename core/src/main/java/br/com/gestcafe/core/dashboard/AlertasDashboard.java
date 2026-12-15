@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import br.com.gestcafe.core.estoque.ArmazemResumo;
+import br.com.gestcafe.core.estoque.ItemEstoqueResumo;
 import br.com.gestcafe.core.producao.ColheitaResumo;
 import br.com.gestcafe.core.terreno.TerrenoResumo;
 
@@ -16,13 +18,15 @@ import br.com.gestcafe.core.terreno.TerrenoResumo;
  *
  * <ul>
  *   <li><b>Colheita atrasada</b> (perigo): colheita ativa cuja previsão de término já passou.</li>
+ *   <li><b>Estoque crítico</b> (perigo): café com até 20% do estoque ideal.</li>
+ *   <li><b>Armazém quase cheio</b> (atenção): 90% da capacidade ou mais.</li>
  *   <li><b>Colheita perto do fim</b> (atenção): colheita ativa que termina em até
  *       {@value #DIAS_FIM_COLHEITA} dias e ainda não chegou a {@value #PERCENTUAL_META_ALERTA}% da meta.</li>
  *   <li><b>Colheita próxima</b> (informação): terreno com próxima colheita marcada para os próximos
  *       {@value #DIAS_COLHEITA_PROXIMA} dias.</li>
  * </ul>
  *
- * <p>Os alertas de estoque crítico e de insumo abaixo do mínimo entram quando essas telas existirem.</p>
+ * <p>O alerta de insumo abaixo do mínimo entra quando a tela Insumos existir.</p>
  */
 public final class AlertasDashboard {
 
@@ -35,7 +39,8 @@ public final class AlertasDashboard {
     private AlertasDashboard() {
     }
 
-    public static List<Alerta> gerar(List<TerrenoResumo> terrenos, List<ColheitaResumo> colheitas, LocalDate hoje) {
+    public static List<Alerta> gerar(List<TerrenoResumo> terrenos, List<ColheitaResumo> colheitas,
+            List<ItemEstoqueResumo> itens, List<ArmazemResumo> armazens, LocalDate hoje) {
         List<Alerta> alertas = new ArrayList<>();
         for (ColheitaResumo c : colheitas) {
             if (!c.status().ativa() || c.previsaoTermino() == null) {
@@ -45,16 +50,21 @@ public final class AlertasDashboard {
             if (dias < 0) {
                 alertas.add(new Alerta(Alerta.Nivel.PERIGO, "Colheita atrasada",
                         c.terrenoNome() + " passou da previsão de término (" + DATA.format(c.previsaoTermino())
-                                + ") com " + c.percentualMeta().stripTrailingZeros().toPlainString().replace('.', ',')
+                                + ") com " + numero(c.percentualMeta())
                                 + "% da meta colhida."));
             } else if (dias <= DIAS_FIM_COLHEITA
                     && c.percentualMeta().compareTo(BigDecimal.valueOf(PERCENTUAL_META_ALERTA)) < 0) {
                 alertas.add(new Alerta(Alerta.Nivel.ATENCAO, "Colheita perto do fim abaixo da meta",
                         c.terrenoNome() + " termina " + quando(dias) + " e está com "
-                                + c.percentualMeta().stripTrailingZeros().toPlainString().replace('.', ',')
-                                + "% da meta."));
+                                + numero(c.percentualMeta()) + "% da meta."));
             }
         }
+        itens.stream().filter(ItemEstoqueResumo::critico).forEach(i -> alertas.add(new Alerta(Alerta.Nivel.PERIGO,
+                "Estoque crítico", i.nome() + " está com " + numero(i.saldo()) + " de " + numero(i.estoqueIdeal())
+                        + " sacas do estoque ideal.")));
+        armazens.stream().filter(ArmazemResumo::quaseCheio).forEach(a -> alertas.add(new Alerta(
+                Alerta.Nivel.ATENCAO, "Armazém quase cheio", a.nome() + " está com " + numero(a.percentual())
+                        + "% da capacidade ocupada.")));
         terrenos.stream()
                 .filter(t -> t.proximaColheita() != null && !t.proximaColheita().isBefore(hoje))
                 .filter(t -> ChronoUnit.DAYS.between(hoje, t.proximaColheita()) <= DIAS_COLHEITA_PROXIMA)
@@ -64,6 +74,10 @@ public final class AlertasDashboard {
                                 + quando(ChronoUnit.DAYS.between(hoje, t.proximaColheita())) + ").")));
         alertas.sort(Comparator.comparing(Alerta::nivel));
         return List.copyOf(alertas);
+    }
+
+    private static String numero(BigDecimal valor) {
+        return valor.stripTrailingZeros().toPlainString().replace('.', ',');
     }
 
     private static String quando(long dias) {

@@ -495,6 +495,11 @@
 .badge-baixo         { -fx-background-color: -gc-amber-100;  -fx-text-fill: -gc-amber-800; }
 .badge-critico       { -fx-background-color: -gc-red-100;    -fx-text-fill: -gc-red-800; }
 
+/* Movimentações de estoque */
+.badge-entrada       { -fx-background-color: -gc-green-100;  -fx-text-fill: -gc-green-800; }
+.badge-saida         { -fx-background-color: -gc-orange-100; -fx-text-fill: -gc-orange-800; }
+.badge-transferencia { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
+
 /* Relatórios */
 .badge-pdf           { -fx-background-color: -gc-red-100;    -fx-text-fill: -gc-red-700; }
 .badge-anual         { -fx-background-color: -gc-blue-100;   -fx-text-fill: -gc-blue-800; }
@@ -881,6 +886,32 @@
 .etapa-seta {
     -fx-icon-color: -gc-gray-400;
     -fx-icon-size: 18;
+}
+
+/* ============================================================ Estoque */
+
+/* Cartão laranja "Atenção no estoque" */
+.estoque-alerta {
+    -fx-background-color: -gc-orange-200, -gc-orange-50;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 16 20;
+}
+
+.estoque-alerta-icone {
+    -fx-icon-size: 20;
+    -fx-icon-color: -gc-orange-600;
+}
+
+.estoque-alerta-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-orange-800;
+}
+
+.estoque-alerta-texto {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-orange-800;
 }
 
 /* ============================================================ Controle segmentado (ControleSegmentado.java) */

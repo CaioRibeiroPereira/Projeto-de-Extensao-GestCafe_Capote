@@ -9,6 +9,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import br.com.gestcafe.core.estoque.ArmazemResumo;
+import br.com.gestcafe.core.estoque.ItemEstoqueResumo;
 import br.com.gestcafe.core.producao.ColheitaResumo;
 import br.com.gestcafe.core.producao.ProducaoAcumulada;
 import br.com.gestcafe.core.producao.StatusColheita;
@@ -31,9 +33,36 @@ class AlertasDashboardTest {
                 null, proxima, null);
     }
 
+    /** Só terrenos e colheitas, com o estoque vazio. */
+    private static List<Alerta> gerar(List<TerrenoResumo> terrenos, List<ColheitaResumo> colheitas, LocalDate hoje) {
+        return AlertasDashboard.gerar(terrenos, colheitas, List.of(), List.of(), hoje);
+    }
+
+    private static ItemEstoqueResumo cafe(String nome, String saldo, boolean movimentado) {
+        return new ItemEstoqueResumo(UUID.randomUUID(), nome, new BigDecimal("300"), new BigDecimal(saldo),
+                movimentado, List.of());
+    }
+
+    private static ArmazemResumo armazem(String nome, String ocupado) {
+        return new ArmazemResumo(UUID.randomUUID(), nome, new BigDecimal("200"), new BigDecimal(ocupado), List.of());
+    }
+
+    @Test
+    void estoqueCriticoEhPerigoEArmazemQuaseCheioEhAtencao() {
+        List<Alerta> alertas = AlertasDashboard.gerar(List.of(), List.of(),
+                List.of(cafe("Bourbon", "45.5", true), cafe("Só baixo", "100", true), cafe("Novo", "0", false)),
+                List.of(armazem("Tulha", "190"), armazem("Folgado", "20")), HOJE);
+
+        assertThat(alertas).extracting(Alerta::descricao).containsExactly(
+                "Bourbon está com 45,5 de 300 sacas do estoque ideal.",
+                "Tulha está com 95% da capacidade ocupada.");
+        assertThat(alertas).extracting(Alerta::nivel)
+                .containsExactly(Alerta.Nivel.PERIGO, Alerta.Nivel.ATENCAO);
+    }
+
     @Test
     void colheitaAtivaQuePassouDaPrevisaoEhPerigo() {
-        List<Alerta> alertas = AlertasDashboard.gerar(List.of(), List.of(
+        List<Alerta> alertas = gerar(List.of(), List.of(
                 colheita("Talhão da Serra", StatusColheita.EM_ANDAMENTO, HOJE.minusDays(2), "70")), HOJE);
 
         assertThat(alertas).singleElement().satisfies(a -> {
@@ -44,7 +73,7 @@ class AlertasDashboardTest {
 
     @Test
     void colheitaPertoDoFimSoAvisaSeEstiverAbaixoDe80PorCento() {
-        List<Alerta> alertas = AlertasDashboard.gerar(List.of(), List.of(
+        List<Alerta> alertas = gerar(List.of(), List.of(
                 colheita("Abaixo", StatusColheita.EM_ANDAMENTO, HOJE.plusDays(10), "50"),
                 colheita("Quase lá", StatusColheita.FINALIZANDO, HOJE.plusDays(10), "85"),
                 colheita("Longe do fim", StatusColheita.EM_ANDAMENTO, HOJE.plusDays(40), "10")), HOJE);
@@ -55,13 +84,13 @@ class AlertasDashboardTest {
 
     @Test
     void colheitaConcluidaNaoGeraAlerta() {
-        assertThat(AlertasDashboard.gerar(List.of(), List.of(
+        assertThat(gerar(List.of(), List.of(
                 colheita("Velha", StatusColheita.CONCLUIDA, HOJE.minusDays(30), "40")), HOJE)).isEmpty();
     }
 
     @Test
     void terrenoComColheitaNos30DiasEhInformacaoEOsMaisGravesVemPrimeiro() {
-        List<Alerta> alertas = AlertasDashboard.gerar(
+        List<Alerta> alertas = gerar(
                 List.of(terreno("Talhão Alto", HOJE.plusDays(12)), terreno("Distante", HOJE.plusDays(90)),
                         terreno("Sem data", null)),
                 List.of(colheita("Talhão da Serra", StatusColheita.EM_ANDAMENTO, HOJE.minusDays(1), "90")), HOJE);

@@ -4,6 +4,7 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 
 import br.com.gestcafe.core.estoque.NivelEstoque;
+import br.com.gestcafe.core.estoque.TipoMovimentacao;
 import br.com.gestcafe.core.producao.EtapaProducao;
 import br.com.gestcafe.core.producao.StatusColheita;
 import br.com.gestcafe.core.safra.StatusSafra;
@@ -36,6 +37,10 @@ public enum Status {
     NORMAL("Normal", "badge-normal"),
     BAIXO("Baixo", "badge-baixo"),
     CRITICO("Crítico", "badge-critico"),
+    // Movimentações de estoque
+    ENTRADA("Entrada", "badge-entrada"),
+    SAIDA("Saída", "badge-saida"),
+    TRANSFERENCIA("Transferência", "badge-transferencia"),
     // Relatórios
     PDF("PDF", "badge-pdf"),
     ANUAL("Anual", "badge-anual"),
@@ -107,6 +112,15 @@ public enum Status {
             case SECAGEM -> SECAGEM;
             case BENEFICIAMENTO -> BENEFICIAMENTO;
             case ARMAZENADO -> ARMAZENADO;
+        };
+    }
+
+    /** Converte o tipo de movimentação no selo correspondente. */
+    public static Status de(TipoMovimentacao tipo) {
+        return switch (tipo) {
+            case ENTRADA -> ENTRADA;
+            case SAIDA -> SAIDA;
+            case TRANSFERENCIA -> TRANSFERENCIA;
         };
     }
 
