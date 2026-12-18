@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.gestcafe.core.auditoria.AcaoAuditoria;
 import br.com.gestcafe.core.auditoria.AuditoriaService;
+import br.com.gestcafe.core.comum.NumeroBr;
 import br.com.gestcafe.core.comum.RegraNegocioException;
 import br.com.gestcafe.core.comum.Validacao;
 
@@ -324,7 +325,7 @@ public class EstoqueService {
     }
 
     private static String sacas(BigDecimal valor) {
-        String numero = valor.stripTrailingZeros().toPlainString().replace('.', ',');
+        String numero = NumeroBr.texto(valor);
         return numero + (valor.compareTo(BigDecimal.ONE) == 0 ? " saca" : " sacas");
     }
 }

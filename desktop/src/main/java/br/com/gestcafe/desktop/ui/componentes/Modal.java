@@ -39,6 +39,8 @@ public class Modal extends VBox {
     public static final double LARGURA_LARGA = 672;
     private static final Duration ANIMACAO = Duration.millis(160);
     private static final double MARGEM_VERTICAL = 64;
+    /** O -fx-padding de .modal-card no components.css. */
+    private static final double MARGEM_INTERNA = 24;
 
     private final StackPane camada = new StackPane();
     private Runnable aoFechar;
@@ -70,7 +72,13 @@ public class Modal extends VBox {
         // Conteúdo rola se for maior que a janela; cabeçalho e rodapé ficam fixos.
         StackPane corpo = new StackPane(conteudo);
         corpo.getStyleClass().add("modal-conteudo");
-        ScrollPane rolagem = new ScrollPane(corpo);
+        ScrollPane rolagem = new ScrollPane(corpo) {
+            /** Altura do conteúdo JÁ com os textos quebrados na largura do modal (senão ficam cortados). */
+            @Override
+            protected double computePrefHeight(double larguraPedida) {
+                return snapSizeY(corpo.prefHeight(largura - 2 * MARGEM_INTERNA));
+            }
+        };
         rolagem.setFitToWidth(true);
         rolagem.getStyleClass().add("modal-rolagem");
         VBox.setVgrow(rolagem, Priority.SOMETIMES);

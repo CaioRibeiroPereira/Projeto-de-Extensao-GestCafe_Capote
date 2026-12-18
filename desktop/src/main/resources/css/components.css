@@ -914,6 +914,44 @@
     -fx-text-fill: -gc-orange-800;
 }
 
+/* ============================================================ Insumos */
+
+/* Cartão vermelho "Precisa de reposição" */
+.reposicao-card {
+    -fx-background-color: -gc-red-200, -gc-red-50;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 16 20;
+}
+
+.reposicao-icone {
+    -fx-icon-size: 20;
+    -fx-icon-color: -gc-red-600;
+}
+
+.reposicao-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-red-800;
+}
+
+.reposicao-texto {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gc-red-800;
+}
+
+.insumo-saldo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gc-gray-900;
+}
+
+.insumo-total {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -gc-vinho;
+}
+
 /* ============================================================ Controle segmentado (ControleSegmentado.java) */
 
 .controle-segmentado {

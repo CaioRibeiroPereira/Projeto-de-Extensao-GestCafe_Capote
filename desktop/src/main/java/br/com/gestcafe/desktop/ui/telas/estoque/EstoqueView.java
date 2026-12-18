@@ -35,6 +35,8 @@ import br.com.gestcafe.core.estoque.ItemEstoqueResumo;
 import br.com.gestcafe.core.estoque.MovimentacaoForm;
 import br.com.gestcafe.core.estoque.MovimentacaoResumo;
 import br.com.gestcafe.core.estoque.TipoMovimentacao;
+import br.com.gestcafe.core.reposicao.AlvoReposicao;
+import br.com.gestcafe.core.reposicao.SolicitacaoResumo;
 import br.com.gestcafe.desktop.ui.componentes.Badge;
 import br.com.gestcafe.desktop.ui.componentes.BarraProgresso;
 import br.com.gestcafe.desktop.ui.componentes.BotaoExcluir;
@@ -48,6 +50,7 @@ import br.com.gestcafe.desktop.ui.componentes.Fmt;
 import br.com.gestcafe.desktop.ui.componentes.GradeResponsiva;
 import br.com.gestcafe.desktop.ui.componentes.KpiCard;
 import br.com.gestcafe.desktop.ui.componentes.LeituraNumero;
+import br.com.gestcafe.desktop.ui.componentes.LinhaCampos;
 import br.com.gestcafe.desktop.ui.componentes.Modal;
 import br.com.gestcafe.desktop.ui.componentes.Responsivo;
 import br.com.gestcafe.desktop.ui.componentes.Select;
@@ -57,10 +60,11 @@ import br.com.gestcafe.desktop.ui.componentes.Tarefas;
 import br.com.gestcafe.desktop.ui.componentes.Toast;
 import br.com.gestcafe.desktop.ui.shell.FabricaTela;
 import br.com.gestcafe.desktop.ui.shell.Rota;
+import br.com.gestcafe.desktop.ui.telas.reposicao.PedidosReposicao;
 
 /**
  * Tela Estoque: KPIs calculados, cartão laranja de alertas, armazéns com a ocupação,
- * cafés com a barra de nível e o histórico de movimentações.
+ * cafés com a barra de nível, pedidos de reposição e o histórico de movimentações.
  * Modais: movimentação (entrada, saída, transferência), café e armazém.
  */
 @Component
@@ -70,9 +74,11 @@ public class EstoqueView implements FabricaTela {
     static final int LINHAS_RECENTES = 10;
 
     private final EstoqueService service;
+    private final PedidosReposicao pedidos;
 
-    public EstoqueView(EstoqueService service) {
+    public EstoqueView(EstoqueService service, PedidosReposicao pedidos) {
         this.service = service;
+        this.pedidos = pedidos;
     }
 
     @Override
@@ -83,6 +89,10 @@ public class EstoqueView implements FabricaTela {
     @Override
     public Node criar() {
         return new Tela().raiz;
+    }
+
+    /** Tudo o que a tela busca de uma vez. */
+    private record Dados(PainelEstoque painel, List<SolicitacaoResumo> pendentes) {
     }
 
     /** Uma instância por abertura da tela (guarda os nós dela). */
@@ -96,6 +106,7 @@ public class EstoqueView implements FabricaTela {
         private final VBox raiz;
         private boolean mostrarTodas;
         private PainelEstoque ultimoPainel;
+        private List<SolicitacaoResumo> pendentes = List.of();
 
         Tela() {
             Button novoArmazem = Botoes.contorno("Novo Armazém", Feather.PLUS);
@@ -113,8 +124,11 @@ public class EstoqueView implements FabricaTela {
         }
 
         private void carregar() {
-            Task<PainelEstoque> tarefa = Tarefas.de(service::painel);
-            tarefa.setOnSucceeded(e -> mostrar(tarefa.getValue()));
+            Task<Dados> tarefa = Tarefas.de(() -> new Dados(service.painel(), pedidos.pendentes(AlvoReposicao.CAFE)));
+            tarefa.setOnSucceeded(e -> {
+                pendentes = tarefa.getValue().pendentes();
+                mostrar(tarefa.getValue().painel());
+            });
             tarefa.setOnFailed(e -> Erros.tratar(tarefa.getException(), "Não foi possível carregar o estoque."));
             Tarefas.executar(tarefa);
         }
@@ -124,6 +138,9 @@ public class EstoqueView implements FabricaTela {
             mostrarIndicadores(painel.indicadores());
             conteudo.getChildren().clear();
             cardAlertas(painel);
+            if (!pendentes.isEmpty()) {
+                conteudo.getChildren().add(pedidos.card(pendentes, this::carregar));
+            }
             conteudo.getChildren().addAll(cardArmazens(painel.armazens()), cardItens(painel.itens()),
                     cardMovimentacoes(painel.movimentacoes()));
         }
@@ -156,10 +173,18 @@ public class EstoqueView implements FabricaTela {
 
         /** Cartão laranja; só aparece quando há algo para avisar. */
         private void cardAlertas(PainelEstoque painel) {
-            VBox linhas = new VBox(4);
-            painel.itens().stream().filter(ItemEstoqueResumo::emAlerta).forEach(i -> linhas.getChildren()
-                    .add(linhaAlerta(i.nome() + " está em nível " + Status.de(i.nivel()).rotulo().toLowerCase(Fmt.PT_BR)
-                            + ": " + Fmt.sacas(i.saldo()) + " de " + Fmt.numero(i.estoqueIdeal()) + " ideais.")));
+            VBox linhas = new VBox(6);
+            painel.itens().stream().filter(ItemEstoqueResumo::emAlerta).forEach(i -> {
+                Label texto = linhaAlerta(i.nome() + " está em nível "
+                        + Status.de(i.nivel()).rotulo().toLowerCase(Fmt.PT_BR) + ": " + Fmt.sacas(i.saldo()) + " de "
+                        + Fmt.numero(i.estoqueIdeal()) + " ideais.");
+                texto.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(texto, Priority.ALWAYS);
+                HBox linha = new HBox(12, texto, pedidos.botaoPedir(pendentes, AlvoReposicao.CAFE, i.id(), i.nome(),
+                        "sacas", i.estoqueIdeal().subtract(i.saldo()), this::carregar));
+                linha.setAlignment(Pos.CENTER_LEFT);
+                linhas.getChildren().add(linha);
+            });
             painel.armazens().stream().filter(ArmazemResumo::quaseCheio).forEach(a -> linhas.getChildren()
                     .add(linhaAlerta(a.nome() + " está com " + Fmt.percentual(a.percentual())
                             + " da capacidade: " + (a.livre().signum() == 0 ? "não cabe mais café."
@@ -419,14 +444,14 @@ public class EstoqueView implements FabricaTela {
             Button salvar = Botoes.primario("Registrar");
             Modal modal = Modal.abrirLargo("Movimentar Estoque", "O saldo é atualizado sozinho, em sacas de 60 kg.",
                     new VBox(16,
-                            ladoALado(campos.get(MovimentacaoForm.TIPO), campos.get(MovimentacaoForm.ITEM)),
-                            ladoALado(campos.get(MovimentacaoForm.ORIGEM), campos.get(MovimentacaoForm.DESTINO)),
-                            ladoALado(campos.get(MovimentacaoForm.SACAS), campos.get(MovimentacaoForm.DATA)),
+                            new LinhaCampos(campos.get(MovimentacaoForm.TIPO), campos.get(MovimentacaoForm.ITEM)),
+                            new LinhaCampos(campos.get(MovimentacaoForm.ORIGEM), campos.get(MovimentacaoForm.DESTINO)),
+                            new LinhaCampos(campos.get(MovimentacaoForm.SACAS), campos.get(MovimentacaoForm.DATA)),
                             campos.get(MovimentacaoForm.OBSERVACAO)), cancelar, salvar);
             cancelar.setOnAction(e -> modal.fechar());
             salvar.setOnAction(e -> {
                 Map<String, String> errosDigitacao = new LinkedHashMap<>();
-                BigDecimal sacas = lerDecimal(campoSacas.getText(), MovimentacaoForm.SACAS, errosDigitacao);
+                BigDecimal sacas = LeituraNumero.decimal(campoSacas.getText(), MovimentacaoForm.SACAS, errosDigitacao);
                 CampoFormulario.mostrarErros(campos, errosDigitacao);
                 if (!errosDigitacao.isEmpty()) {
                     return;
@@ -501,7 +526,7 @@ public class EstoqueView implements FabricaTela {
             cancelar.setOnAction(e -> modal.fechar());
             salvar.setOnAction(e -> {
                 Map<String, String> errosDigitacao = new LinkedHashMap<>();
-                BigDecimal valor = lerDecimal(campoNumero.getText(), chaveNumero, errosDigitacao);
+                BigDecimal valor = LeituraNumero.decimal(campoNumero.getText(), chaveNumero, errosDigitacao);
                 CampoFormulario.mostrarErros(campos, errosDigitacao);
                 if (!errosDigitacao.isEmpty()) {
                     return;
@@ -528,17 +553,6 @@ public class EstoqueView implements FabricaTela {
             return card;
         }
 
-        /** Dois campos na mesma linha; se um estiver escondido, o outro ocupa a linha toda. */
-        private static HBox ladoALado(CampoFormulario esquerda, CampoFormulario direita) {
-            for (CampoFormulario campo : List.of(esquerda, direita)) {
-                // Mesma largura para os dois (metade do modal largo), para dividirem a linha por igual.
-                campo.setMinWidth(0);
-                campo.setPrefWidth(300);
-                HBox.setHgrow(campo, Priority.ALWAYS);
-            }
-            return new HBox(16, esquerda, direita);
-        }
-
         private static Region espaco() {
             Region espaco = new Region();
             HBox.setHgrow(espaco, Priority.ALWAYS);
@@ -552,15 +566,6 @@ public class EstoqueView implements FabricaTela {
 
         private static String contar(int quantidade, String palavra) {
             return quantidade + " " + palavra + (quantidade == 1 ? "" : "s");
-        }
-
-        private static BigDecimal lerDecimal(String texto, String campo, Map<String, String> erros) {
-            try {
-                return LeituraNumero.decimal(texto);
-            } catch (NumberFormatException e) {
-                erros.put(campo, "Digite só números, como 120 ou 86,5.");
-                return null;
-            }
         }
     }
 }

@@ -34,6 +34,16 @@ public class BarraProgresso extends ProgressBar {
         return barra;
     }
 
+    /** Barra com a cor do nível informado (insumo abaixo do mínimo é "baixo" mesmo com % alto). */
+    public static BarraProgresso comNivel(double percentual, NivelEstoque nivel) {
+        BarraProgresso barra = new BarraProgresso(percentual);
+        String classe = classePara(nivel);
+        if (classe != null) {
+            barra.getStyleClass().add(classe);
+        }
+        return barra;
+    }
+
     /** Ocupação de um armazém: aqui o aviso é o contrário, a barra fica âmbar quando está quase cheia. */
     public static BarraProgresso ocupacao(double percentual, boolean quaseCheio) {
         BarraProgresso barra = new BarraProgresso(percentual);

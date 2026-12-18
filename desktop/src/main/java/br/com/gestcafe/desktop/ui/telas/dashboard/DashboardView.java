@@ -50,7 +50,7 @@ import br.com.gestcafe.desktop.ui.shell.Rota;
 
 /**
  * Dashboard: visão geral da fazenda com o que JÁ existe no sistema (produção, terrenos,
- * colheitas, estoque e auditoria). Resultado financeiro, receita × despesa e clima mostram
+ * colheitas, estoque, insumos e auditoria). Resultado financeiro, receita × despesa e clima mostram
  * "—" com o motivo até essas telas serem construídas — nunca número inventado.
  * O filtro de ano/mês fica salvo nas preferências do computador.
  */
@@ -249,10 +249,6 @@ public class DashboardView implements FabricaTela {
                 linha.getStyleClass().addAll("alerta", classe);
                 card.getChildren().add(linha);
             }
-            Label nota = new Label("Os avisos de insumos abaixo do mínimo entram quando a tela Insumos estiver pronta.");
-            nota.getStyleClass().add("text-xs");
-            nota.setWrapText(true);
-            card.getChildren().add(nota);
             return card;
         }
 

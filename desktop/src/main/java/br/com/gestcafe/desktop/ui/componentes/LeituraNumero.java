@@ -1,6 +1,7 @@
 package br.com.gestcafe.desktop.ui.componentes;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 /**
  * Converte o número digitado num campo de texto (jeito brasileiro) em {@link BigDecimal}.
@@ -30,6 +31,19 @@ public final class LeituraNumero {
             throw new NumberFormatException("Número inválido: " + texto);
         }
         return new BigDecimal(limpo);
+    }
+
+    /**
+     * Para formulários: se o texto não for um número, põe a mensagem em {@code erros} (na chave
+     * {@code campo}) e devolve {@code null}.
+     */
+    public static BigDecimal decimal(String texto, String campo, Map<String, String> erros) {
+        try {
+            return decimal(texto);
+        } catch (NumberFormatException e) {
+            erros.put(campo, "Digite só números, como 120 ou 86,5.");
+            return null;
+        }
     }
 
     /**

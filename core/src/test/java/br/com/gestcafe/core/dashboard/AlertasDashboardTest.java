@@ -35,7 +35,7 @@ class AlertasDashboardTest {
 
     /** Só terrenos e colheitas, com o estoque vazio. */
     private static List<Alerta> gerar(List<TerrenoResumo> terrenos, List<ColheitaResumo> colheitas, LocalDate hoje) {
-        return AlertasDashboard.gerar(terrenos, colheitas, List.of(), List.of(), hoje);
+        return AlertasDashboard.gerar(terrenos, colheitas, List.of(), List.of(), List.of(), hoje);
     }
 
     private static ItemEstoqueResumo cafe(String nome, String saldo, boolean movimentado) {
@@ -51,7 +51,7 @@ class AlertasDashboardTest {
     void estoqueCriticoEhPerigoEArmazemQuaseCheioEhAtencao() {
         List<Alerta> alertas = AlertasDashboard.gerar(List.of(), List.of(),
                 List.of(cafe("Bourbon", "45.5", true), cafe("Só baixo", "100", true), cafe("Novo", "0", false)),
-                List.of(armazem("Tulha", "190"), armazem("Folgado", "20")), HOJE);
+                List.of(armazem("Tulha", "190"), armazem("Folgado", "20")), List.of(), HOJE);
 
         assertThat(alertas).extracting(Alerta::descricao).containsExactly(
                 "Bourbon está com 45,5 de 300 sacas do estoque ideal.",

@@ -25,6 +25,7 @@ import br.com.gestcafe.core.auditoria.AuditoriaRepository;
 import br.com.gestcafe.core.estoque.EstoqueService;
 import br.com.gestcafe.core.estoque.EstoqueService.PainelEstoque;
 import br.com.gestcafe.core.estoque.IndicadoresEstoque;
+import br.com.gestcafe.core.insumo.InsumoService;
 import br.com.gestcafe.core.producao.GraficosProducao;
 import br.com.gestcafe.core.producao.PontoMensal;
 import br.com.gestcafe.core.producao.ProducaoService;
@@ -38,7 +39,7 @@ import br.com.gestcafe.core.usuario.UsuarioRepository;
 
 /**
  * Junta o que o Dashboard mostra a partir do que JÁ existe: produção, terrenos, colheitas,
- * estoque e auditoria. Resultado financeiro, receita × despesa e clima entram quando
+ * estoque, insumos e auditoria. Resultado financeiro, receita × despesa e clima entram quando
  * essas telas forem construídas (até lá a tela mostra "—", nunca número inventado).
  */
 @Service
@@ -54,15 +55,18 @@ public class DashboardService {
     private final ProducaoService producao;
     private final TerrenoService terrenos;
     private final EstoqueService estoque;
+    private final InsumoService insumos;
     private final AuditoriaRepository auditoria;
     private final UsuarioRepository usuarios;
     private final Clock relogio;
 
     public DashboardService(ProducaoService producao, TerrenoService terrenos, EstoqueService estoque,
-            AuditoriaRepository auditoria, UsuarioRepository usuarios, ObjectProvider<Clock> relogio) {
+            InsumoService insumos, AuditoriaRepository auditoria, UsuarioRepository usuarios,
+            ObjectProvider<Clock> relogio) {
         this.producao = producao;
         this.terrenos = terrenos;
         this.estoque = estoque;
+        this.insumos = insumos;
         this.auditoria = auditoria;
         this.usuarios = usuarios;
         this.relogio = relogio.getIfAvailable(Clock::systemDefaultZone);
@@ -94,7 +98,7 @@ public class DashboardService {
         return new PainelDashboard(total, variacao, porMes,
                 painelTerrenos.indicadores().proximaColheita(),
                 AlertasDashboard.gerar(painelTerrenos.terrenos(), painelProducao.colheitas(),
-                        painelEstoque.itens(), painelEstoque.armazens(), hoje),
+                        painelEstoque.itens(), painelEstoque.armazens(), insumos.painel().insumos(), hoje),
                 atividades(), painelEstoque.indicadores());
     }
 

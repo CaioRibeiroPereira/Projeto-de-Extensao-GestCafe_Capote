@@ -13,6 +13,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.Locale;
 
+import br.com.gestcafe.core.insumo.UnidadeInsumo;
+
 /**
  * Toda a formatação pt-BR do sistema num lugar só (moeda, números, datas...).
  *
@@ -86,6 +88,11 @@ public final class Fmt {
             return VAZIO;
         }
         return numeroCasas(valor, 0, 1) + (ehUm(valor) ? " saca" : " sacas");
+    }
+
+    /** Quantidade de insumo com a unidade: {@code "1.200 kg"}, {@code "1 saco"}, {@code "2 sacos"}. */
+    public static String quantidade(BigDecimal valor, UnidadeInsumo unidade) {
+        return valor == null ? VAZIO : numeroCasas(valor, 0, 2) + " " + unidade.para(valor);
     }
 
     /** {@code 12.5 → "12,5 ha"}. */
